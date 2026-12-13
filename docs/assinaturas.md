@@ -60,7 +60,7 @@ adicionar/remover usuários do RCC, remover cliente e **histórico das alteraç�
    ```powershell
    npm run admin:senha -- ana
    ```
-2. No `.env.prod` (nunca no Git) coloque `ADMIN_ATIVO=true` e `ADMIN_CREDENCIAIS=ana:<hash>` (vários administradores: separe por vírgula). Exige `ASSINATURAS_ARQUIVO`.
+2. No `.env.prod` (nunca no Git) coloque `ADMIN_ATIVO=true` e `ADMIN_CREDENCIAIS='ana:<hash>'` (vários administradores: separe por vírgula, dentro das mesmas aspas). **As aspas simples são obrigatórias:** o hash contém o caractere `$` e o `start.sh` lê o `.env.prod` como script de shell, que o expandiria e quebraria a configuração (o servidor não sobe). Exige `ASSINATURAS_ARQUIVO`.
 3. Reinicie o servidor e abra `https://seu-endereço/admin`.
 
 Proteções: login próprio (hash scrypt, não o do RCC), limite de tentativas, sessão curta (15 min parado, 2 h no máximo), cookie `HttpOnly`/`SameSite=Strict`,

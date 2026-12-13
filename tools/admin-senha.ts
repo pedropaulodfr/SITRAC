@@ -58,4 +58,5 @@ if (process.stdin.isTTY) {
   }
 }
 console.log('\nColoque no .env.prod (junte vários administradores com vírgula):\n');
-console.log(`ADMIN_CREDENCIAIS=${usuario}:${await hashSenha(senha)}`);
+// Aspas simples: o hash tem "$", e o start.sh do servidor lê o .env.prod como script de shell (sem aspas o "$" seria expandido).
+console.log(`ADMIN_CREDENCIAIS='${usuario}:${await hashSenha(senha)}'`);
