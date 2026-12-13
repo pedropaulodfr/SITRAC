@@ -1,0 +1,101 @@
+/*
+  SITRAC — tokens de design.
+  Direção: "caçamba pintada" (ver design-system/MASTER.md). Superfície de trabalho (Operate): claro, de alto contraste
+  (uso ao ar livre, no celular), um teal de marca, e as situações da CTR sempre com ÍCONE + TEXTO (nunca só cor).
+  Contrastes conferidos: texto principal 13:1, secundário 6.4:1 sobre o fundo; botão primário branco/teal 5.5:1.
+*/
+
+@import '@fontsource/fira-sans/latin-400';
+@import '@fontsource/fira-sans/latin-500';
+@import '@fontsource/fira-sans/latin-600';
+@import '@fontsource/fira-sans/latin-700';
+@import '@fontsource/fira-code/latin-400';
+@import '@fontsource/fira-code/latin-500';
+@import '@fontsource/big-shoulders-stencil-display/latin-800';
+
+:root {
+  color-scheme: light;
+
+  /* superfícies e texto */
+  --bg: #f1f6f5;
+  --surface: #ffffff;
+  --surface-2: #e6efed;
+  --ink: #0f2f2c;
+  --ink-2: #3d5955;
+  --ink-3: #587571;
+  --line: #d2e0dd;
+  --line-strong: #8fada8;
+
+  /* marca e ação */
+  --brand: #0f766e;
+  --brand-hover: #0b625b;
+  --brand-press: #094d48;
+  --brand-ink: #ffffff;
+  --brand-soft: #d6ede9;
+  --focus: #1a56db;
+
+  /* feedback */
+  --danger: #b42318;
+  --danger-hover: #912018;
+  --danger-soft: #fdecea;
+  --warn-ink: #7a4a00;
+  --warn-soft: #fff4d6;
+  --warn-line: #e5b64a;
+  --ok-ink: #14532d;
+  --ok-soft: #e0f5e7;
+  --info-ink: #0b4a6f;
+  --info-soft: #e1f0fa;
+
+  /* situações da CTR (fundo, texto, borda). Texto sobre fundo ≥ 5:1 */
+  --st-pending-bg: #fff1cc;
+  --st-pending-fg: #7a4a00;
+  --st-site-bg: #dbeefb;
+  --st-site-fg: #0b4a6f;
+  --st-transit-bg: #d3f3f5;
+  --st-transit-fg: #0b5560;
+  --st-done-bg: #dcf3e3;
+  --st-done-fg: #14532d;
+  --st-warn-bg: #ffe6d2;
+  --st-warn-fg: #8a3200;
+  --st-unfit-bg: #efe4d6;
+  --st-unfit-fg: #5c3a14;
+  --st-refused-bg: #fde0de;
+  --st-refused-fg: #8f1f17;
+
+  /* tipografia */
+  --font-ui: 'Fira Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-data: 'Fira Code', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --font-stencil: 'Big Shoulders Stencil Display', 'Fira Sans', sans-serif;
+
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.9375rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.375rem;
+  --fs-2xl: 1.75rem;
+  --fs-3xl: 2.25rem;
+
+  /* espaço (base 4px) */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4rem;
+
+  --r-sm: 0.375rem;
+  --r: 0.5rem;
+  --r-lg: 0.75rem;
+  --control-h: 2.875rem;
+
+  --shadow-pop: 0 2px 4px rgba(15, 47, 44, 0.08), 0 10px 24px rgba(15, 47, 44, 0.14);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 140ms;
+  --t-base: 200ms;
+
+  --header-h: 3.75rem;
+  --tabbar-h: 4.25rem;
+  --nav-w: 15.5rem;
+}

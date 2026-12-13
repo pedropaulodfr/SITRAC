@@ -1,0 +1,60 @@
+{
+  "name": "sitrac",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SITRAC — Sistema Integrado de Transporte e Controle de Caçambas. Sua operação sob controle.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c cyan,yellow \"npm:dev:server\" \"npm:dev:web\"",
+    "dev:server": "tsx watch --tsconfig server/tsconfig.json server/src/main.ts",
+    "dev:web": "vite --config web/vite.config.ts",
+    "build": "npm run build:web && npm run build:server",
+    "build:web": "vite build --config web/vite.config.ts",
+    "build:server": "tsup --config server/tsup.config.ts",
+    "start": "node dist/server/main.js",
+    "typecheck": "tsc -p server/tsconfig.json && tsc -p web/tsconfig.json && tsc -p e2e/tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test --config e2e/playwright.config.ts",
+    "mock:rcc": "tsx --tsconfig server/tsconfig.json tools/mock-rcc/main.ts",
+    "rcc:smoke": "tsx --tsconfig server/tsconfig.json tools/rcc-smoke.ts",
+    "docs:diagramas": "node tools/diagramas/build.mjs",
+    "scan:segredos": "tsx --tsconfig server/tsconfig.json tools/scan-secrets.ts"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.1.5",
+    "@fastify/helmet": "^13.2.1",
+    "@fastify/rate-limit": "^11.3.0",
+    "@fastify/static": "^11.0.0",
+    "@fontsource/big-shoulders-stencil-display": "^5.3.1",
+    "@fontsource/fira-code": "^5.3.1",
+    "@fontsource/fira-sans": "^5.3.1",
+    "@hookform/resolvers": "^7.0.15",
+    "@tanstack/react-query": "^5.108.7",
+    "fast-xml-parser": "^5.12.1",
+    "fastify": "^5.12.9",
+    "lucide-react": "^1.91.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-hook-form": "^7.93.0",
+    "react-router": "^8.5.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^10.1.0",
+    "tsup": "^9.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

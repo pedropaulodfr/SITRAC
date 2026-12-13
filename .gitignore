@@ -1,0 +1,34 @@
+# Dependências e builds
+node_modules/
+dist/
+coverage/
+
+# Segredos — NUNCA versionar
+.env
+.env.*
+!.env.example
+
+# Testes e relatórios
+playwright-report/
+test-results/
+e2e/.auth/
+
+# Artefatos locais de ferramentas de design (capturas, mocks, revisão)
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/build/
+.taste-skill/
+
+# Logs e sistema
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Ferramentas locais e arquivos de apoio (não fazem parte do produto)
+.impeccable/
+.playwright-cli/
+.claude/
+*.tgz
+*.zip
+docs/referencia/*.docx

@@ -1,0 +1,1235 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:s="http://www.w3.org/2001/XMLSchema" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:http="http://schemas.xmlsoap.org/wsdl/http/" xmlns:mime="http://schemas.xmlsoap.org/wsdl/mime/" xmlns:tns="http://tempuri.org/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tm="http://microsoft.com/wsdl/mime/textMatching/" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" targetNamespace="http://tempuri.org/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsdl:types>
+    <s:schema elementFormDefault="qualified" targetNamespace="http://tempuri.org/">
+      <s:element name="ListaPrefeituras">
+        <s:complexType />
+      </s:element>
+      <s:element name="ListaPrefeiturasResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="ListaPrefeiturasResult">
+              <s:complexType mixed="true">
+                <s:sequence>
+                  <s:any />
+                </s:sequence>
+              </s:complexType>
+            </s:element>
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="ListaDestinacao">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="iCodCidade" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="stLoginUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stSenhaUser" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="ListaDestinacaoResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="ListaDestinacaoResult">
+              <s:complexType mixed="true">
+                <s:sequence>
+                  <s:any />
+                </s:sequence>
+              </s:complexType>
+            </s:element>
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="ListaTipoVeiculos">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="iCodCidade" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="stLoginUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stSenhaUser" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="ListaTipoVeiculosResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="ListaTipoVeiculosResult">
+              <s:complexType mixed="true">
+                <s:sequence>
+                  <s:any />
+                </s:sequence>
+              </s:complexType>
+            </s:element>
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="ListaClassesResiduos">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="iCodCidade" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="stLoginUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stSenhaUser" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="ListaClassesResiduosResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="ListaClassesResiduosResult">
+              <s:complexType mixed="true">
+                <s:sequence>
+                  <s:any />
+                </s:sequence>
+              </s:complexType>
+            </s:element>
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="ListaMTRs">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="iCodCidade" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="stLoginUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stSenhaUser" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="ListaMTRsResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="ListaMTRsResult">
+              <s:complexType mixed="true">
+                <s:sequence>
+                  <s:any />
+                </s:sequence>
+              </s:complexType>
+            </s:element>
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="ListaCTRDestino">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="iCodCidade" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="stLoginUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stSenhaUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stStatus" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="ListaCTRDestinoResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="ListaCTRDestinoResult">
+              <s:complexType mixed="true">
+                <s:sequence>
+                  <s:any />
+                </s:sequence>
+              </s:complexType>
+            </s:element>
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="ConsultarCTR">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="iCodCidade" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="stLoginUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stSenhaUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stNumeroCTR" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="ConsultarCTRResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="ConsultarCTRResult">
+              <s:complexType mixed="true">
+                <s:sequence>
+                  <s:any />
+                </s:sequence>
+              </s:complexType>
+            </s:element>
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="ExcluiCTR">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="iCodCidade" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="stLoginUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stSenhaUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stNumeroCTR" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stMotivoAlteracao" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="ExcluiCTRResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="ExcluiCTRResult">
+              <s:complexType mixed="true">
+                <s:sequence>
+                  <s:any />
+                </s:sequence>
+              </s:complexType>
+            </s:element>
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="ConsultaCTRs">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="iCodCidade" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="stLoginUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stSenhaUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stStatus" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stNumeroCTR" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="ConsultaCTRsResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="ConsultaCTRsResult">
+              <s:complexType mixed="true">
+                <s:sequence>
+                  <s:any />
+                </s:sequence>
+              </s:complexType>
+            </s:element>
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="ListaClassificacao">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="iCodCidade" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="stLoginUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stSenhaUser" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="ListaClassificacaoResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="ListaClassificacaoResult">
+              <s:complexType mixed="true">
+                <s:sequence>
+                  <s:any />
+                </s:sequence>
+              </s:complexType>
+            </s:element>
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="SolicitaCTR">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="iCodCidade" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="stLoginUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stSenhaUser" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="iTipoVeiculo" type="s:int" />
+            <s:element minOccurs="1" maxOccurs="1" name="iClassificacao" type="s:int" />
+            <s:element minOccurs="1" maxOccurs="1" name="iClasse" type="s:int" />
+            <s:element minOccurs="1" maxOccurs="1" name="ivolume" type="s:int" />
+            <s:element minOccurs="1" maxOccurs="1" name="iGGTipo" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_CPF" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Nome" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Email" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Endereco_CEP" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Endereco_Rua" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Endereco_Num" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Endereco_Compl" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Endereco_Bairro" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Endereco_Cidade" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTR_CEP" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTR_Rua" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTR_Num" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTR_Compl" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTR_Bairro" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTR_Cidade" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="SolicitaCTRResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="SolicitaCTRResult">
+              <s:complexType mixed="true">
+                <s:sequence>
+                  <s:any />
+                </s:sequence>
+              </s:complexType>
+            </s:element>
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="SolicitaCTR_MultiplosResiduos">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="iCodCidade" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="stLoginUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stSenhaUser" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="iTipoVeiculo" type="s:int" />
+            <s:element minOccurs="1" maxOccurs="1" name="iClassificacao" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="iClasse" type="tns:ArrayOfInt" />
+            <s:element minOccurs="0" maxOccurs="1" name="ivolume" type="tns:ArrayOfFloat" />
+            <s:element minOccurs="1" maxOccurs="1" name="iGGTipo" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_CPF" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Nome" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Email" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Endereco_CEP" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Endereco_Rua" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Endereco_Num" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Endereco_Compl" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Endereco_Bairro" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Endereco_Cidade" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTR_CEP" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTR_Rua" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTR_Num" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTR_Compl" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTR_Bairro" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTR_Cidade" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="ArrayOfInt">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="int" type="s:int" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="ArrayOfFloat">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="float" type="s:float" />
+        </s:sequence>
+      </s:complexType>
+      <s:element name="SolicitaCTR_MultiplosResiduosResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="SolicitaCTR_MultiplosResiduosResult">
+              <s:complexType mixed="true">
+                <s:sequence>
+                  <s:any />
+                </s:sequence>
+              </s:complexType>
+            </s:element>
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="SolicitaCTR_Local">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="iCodCidade" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="stLoginUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stSenhaUser" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="iTipoVeiculo" type="s:int" />
+            <s:element minOccurs="1" maxOccurs="1" name="iClassificacao" type="s:int" />
+            <s:element minOccurs="1" maxOccurs="1" name="iClasse" type="s:int" />
+            <s:element minOccurs="1" maxOccurs="1" name="ivolume" type="s:float" />
+            <s:element minOccurs="1" maxOccurs="1" name="iGGTipo" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_CPF" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Nome" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Email" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Endereco_CEP" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Endereco_Rua" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Endereco_Num" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Endereco_Compl" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Endereco_Bairro" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Endereco_Cidade" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTR_CEP" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTR_Rua" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTR_Num" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTR_Compl" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTR_Bairro" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTR_Cidade" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTR_LocalEstacionamento" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="SolicitaCTR_LocalResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="SolicitaCTR_LocalResult">
+              <s:complexType mixed="true">
+                <s:sequence>
+                  <s:any />
+                </s:sequence>
+              </s:complexType>
+            </s:element>
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="SolicitaCTR_LocalMultiplosResiduos">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="iCodCidade" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="stLoginUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stSenhaUser" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="iTipoVeiculo" type="s:int" />
+            <s:element minOccurs="1" maxOccurs="1" name="iClassificacao" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="iClasse" type="tns:ArrayOfInt" />
+            <s:element minOccurs="0" maxOccurs="1" name="ivolume" type="tns:ArrayOfFloat" />
+            <s:element minOccurs="1" maxOccurs="1" name="iGGTipo" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_CPF" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Nome" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Email" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Endereco_CEP" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Endereco_Rua" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Endereco_Num" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Endereco_Compl" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Endereco_Bairro" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Endereco_Cidade" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTR_CEP" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTR_Rua" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTR_Num" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTR_Compl" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTR_Bairro" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTR_Cidade" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTR_LocalEstacionamento" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="SolicitaCTR_LocalMultiplosResiduosResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="SolicitaCTR_LocalMultiplosResiduosResult">
+              <s:complexType mixed="true">
+                <s:sequence>
+                  <s:any />
+                </s:sequence>
+              </s:complexType>
+            </s:element>
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="SolicitaCTR_PGRCC">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="iCodCidade" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="stLoginUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stSenhaUser" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="iTipoVeiculo" type="s:int" />
+            <s:element minOccurs="1" maxOccurs="1" name="iClassificacao" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="iClasse" type="tns:ArrayOfInt" />
+            <s:element minOccurs="0" maxOccurs="1" name="ivolume" type="tns:ArrayOfFloat" />
+            <s:element minOccurs="1" maxOccurs="1" name="iGGTipo" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_CPF" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Nome" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Email" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Endereco_CEP" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Endereco_Rua" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Endereco_Num" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Endereco_Compl" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Endereco_Bairro" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="GG_Endereco_Cidade" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTR_CEP" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTR_Rua" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTR_Num" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTR_Compl" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTR_Bairro" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTR_Cidade" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTR_LocalEstacionamento" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="NumeroPGRCC" type="s:int" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="SolicitaCTR_PGRCCResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="SolicitaCTR_PGRCCResult">
+              <s:complexType mixed="true">
+                <s:sequence>
+                  <s:any />
+                </s:sequence>
+              </s:complexType>
+            </s:element>
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="EnviaCacambaObra">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="iCodCidade" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="stLoginUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stSenhaUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stNumeroCTR" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stDataEnvio" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stPlacaVeiculo" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stIDentificacaoCacamba" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="EnviaCacambaObraResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="EnviaCacambaObraResult">
+              <s:complexType mixed="true">
+                <s:sequence>
+                  <s:any />
+                </s:sequence>
+              </s:complexType>
+            </s:element>
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="EnviaCacambaObra_Local">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="iCodCidade" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="stLoginUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stSenhaUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stNumeroCTR" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stDataEnvio" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stPlacaVeiculo" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stIDentificacaoCacamba" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stLocalEstacionamento" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="EnviaCacambaObra_LocalResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="EnviaCacambaObra_LocalResult">
+              <s:complexType mixed="true">
+                <s:sequence>
+                  <s:any />
+                </s:sequence>
+              </s:complexType>
+            </s:element>
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="RetirarCacambaObra">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="iCodCidade" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="stLoginUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stSenhaUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stNumeroCTR" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stDataRetirada" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stPlacaVeiculo" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="idDestino" type="s:int" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="RetirarCacambaObraResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="RetirarCacambaObraResult">
+              <s:complexType mixed="true">
+                <s:sequence>
+                  <s:any />
+                </s:sequence>
+              </s:complexType>
+            </s:element>
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="EnviaBasculante">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="iCodCidade" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="stLoginUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stSenhaUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stNumeroCTR" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stDataEnvio" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="stPlacaVeiculo" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="idDestino" type="s:int" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="EnviaBasculanteResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="EnviaBasculanteResult">
+              <s:complexType mixed="true">
+                <s:sequence>
+                  <s:any />
+                </s:sequence>
+              </s:complexType>
+            </s:element>
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="RecebeCtrGG">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="CodCidade" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="LoginUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="SenhaUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTRid" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="Classes" type="tns:ArrayOfInt" />
+            <s:element minOccurs="0" maxOccurs="1" name="volumes" type="tns:ArrayOfInt" />
+            <s:element minOccurs="1" maxOccurs="1" name="PesoEntrada" type="s:float" />
+            <s:element minOccurs="1" maxOccurs="1" name="PesoSaida" type="s:float" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="RecebeCtrGGResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="RecebeCtrGGResult">
+              <s:complexType mixed="true">
+                <s:sequence>
+                  <s:any />
+                </s:sequence>
+              </s:complexType>
+            </s:element>
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="RecebeCtrATT">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="CodCidade" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="LoginUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="SenhaUser" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CTRid" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="Classes" type="tns:ArrayOfInt" />
+            <s:element minOccurs="0" maxOccurs="1" name="volumes" type="tns:ArrayOfInt" />
+            <s:element minOccurs="1" maxOccurs="1" name="PesoEntrada" type="s:float" />
+            <s:element minOccurs="1" maxOccurs="1" name="PesoSaida" type="s:float" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="RecebeCtrATTResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="RecebeCtrATTResult">
+              <s:complexType mixed="true">
+                <s:sequence>
+                  <s:any />
+                </s:sequence>
+              </s:complexType>
+            </s:element>
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+    </s:schema>
+  </wsdl:types>
+  <wsdl:message name="ListaPrefeiturasSoapIn">
+    <wsdl:part name="parameters" element="tns:ListaPrefeituras" />
+  </wsdl:message>
+  <wsdl:message name="ListaPrefeiturasSoapOut">
+    <wsdl:part name="parameters" element="tns:ListaPrefeiturasResponse" />
+  </wsdl:message>
+  <wsdl:message name="ListaDestinacaoSoapIn">
+    <wsdl:part name="parameters" element="tns:ListaDestinacao" />
+  </wsdl:message>
+  <wsdl:message name="ListaDestinacaoSoapOut">
+    <wsdl:part name="parameters" element="tns:ListaDestinacaoResponse" />
+  </wsdl:message>
+  <wsdl:message name="ListaTipoVeiculosSoapIn">
+    <wsdl:part name="parameters" element="tns:ListaTipoVeiculos" />
+  </wsdl:message>
+  <wsdl:message name="ListaTipoVeiculosSoapOut">
+    <wsdl:part name="parameters" element="tns:ListaTipoVeiculosResponse" />
+  </wsdl:message>
+  <wsdl:message name="ListaClassesResiduosSoapIn">
+    <wsdl:part name="parameters" element="tns:ListaClassesResiduos" />
+  </wsdl:message>
+  <wsdl:message name="ListaClassesResiduosSoapOut">
+    <wsdl:part name="parameters" element="tns:ListaClassesResiduosResponse" />
+  </wsdl:message>
+  <wsdl:message name="ListaMTRsSoapIn">
+    <wsdl:part name="parameters" element="tns:ListaMTRs" />
+  </wsdl:message>
+  <wsdl:message name="ListaMTRsSoapOut">
+    <wsdl:part name="parameters" element="tns:ListaMTRsResponse" />
+  </wsdl:message>
+  <wsdl:message name="ListaCTRDestinoSoapIn">
+    <wsdl:part name="parameters" element="tns:ListaCTRDestino" />
+  </wsdl:message>
+  <wsdl:message name="ListaCTRDestinoSoapOut">
+    <wsdl:part name="parameters" element="tns:ListaCTRDestinoResponse" />
+  </wsdl:message>
+  <wsdl:message name="ConsultarCTRSoapIn">
+    <wsdl:part name="parameters" element="tns:ConsultarCTR" />
+  </wsdl:message>
+  <wsdl:message name="ConsultarCTRSoapOut">
+    <wsdl:part name="parameters" element="tns:ConsultarCTRResponse" />
+  </wsdl:message>
+  <wsdl:message name="ExcluiCTRSoapIn">
+    <wsdl:part name="parameters" element="tns:ExcluiCTR" />
+  </wsdl:message>
+  <wsdl:message name="ExcluiCTRSoapOut">
+    <wsdl:part name="parameters" element="tns:ExcluiCTRResponse" />
+  </wsdl:message>
+  <wsdl:message name="ConsultaCTRsSoapIn">
+    <wsdl:part name="parameters" element="tns:ConsultaCTRs" />
+  </wsdl:message>
+  <wsdl:message name="ConsultaCTRsSoapOut">
+    <wsdl:part name="parameters" element="tns:ConsultaCTRsResponse" />
+  </wsdl:message>
+  <wsdl:message name="ListaClassificacaoSoapIn">
+    <wsdl:part name="parameters" element="tns:ListaClassificacao" />
+  </wsdl:message>
+  <wsdl:message name="ListaClassificacaoSoapOut">
+    <wsdl:part name="parameters" element="tns:ListaClassificacaoResponse" />
+  </wsdl:message>
+  <wsdl:message name="SolicitaCTRSoapIn">
+    <wsdl:part name="parameters" element="tns:SolicitaCTR" />
+  </wsdl:message>
+  <wsdl:message name="SolicitaCTRSoapOut">
+    <wsdl:part name="parameters" element="tns:SolicitaCTRResponse" />
+  </wsdl:message>
+  <wsdl:message name="SolicitaCTR_MultiplosResiduosSoapIn">
+    <wsdl:part name="parameters" element="tns:SolicitaCTR_MultiplosResiduos" />
+  </wsdl:message>
+  <wsdl:message name="SolicitaCTR_MultiplosResiduosSoapOut">
+    <wsdl:part name="parameters" element="tns:SolicitaCTR_MultiplosResiduosResponse" />
+  </wsdl:message>
+  <wsdl:message name="SolicitaCTR_LocalSoapIn">
+    <wsdl:part name="parameters" element="tns:SolicitaCTR_Local" />
+  </wsdl:message>
+  <wsdl:message name="SolicitaCTR_LocalSoapOut">
+    <wsdl:part name="parameters" element="tns:SolicitaCTR_LocalResponse" />
+  </wsdl:message>
+  <wsdl:message name="SolicitaCTR_LocalMultiplosResiduosSoapIn">
+    <wsdl:part name="parameters" element="tns:SolicitaCTR_LocalMultiplosResiduos" />
+  </wsdl:message>
+  <wsdl:message name="SolicitaCTR_LocalMultiplosResiduosSoapOut">
+    <wsdl:part name="parameters" element="tns:SolicitaCTR_LocalMultiplosResiduosResponse" />
+  </wsdl:message>
+  <wsdl:message name="SolicitaCTR_PGRCCSoapIn">
+    <wsdl:part name="parameters" element="tns:SolicitaCTR_PGRCC" />
+  </wsdl:message>
+  <wsdl:message name="SolicitaCTR_PGRCCSoapOut">
+    <wsdl:part name="parameters" element="tns:SolicitaCTR_PGRCCResponse" />
+  </wsdl:message>
+  <wsdl:message name="EnviaCacambaObraSoapIn">
+    <wsdl:part name="parameters" element="tns:EnviaCacambaObra" />
+  </wsdl:message>
+  <wsdl:message name="EnviaCacambaObraSoapOut">
+    <wsdl:part name="parameters" element="tns:EnviaCacambaObraResponse" />
+  </wsdl:message>
+  <wsdl:message name="EnviaCacambaObra_LocalSoapIn">
+    <wsdl:part name="parameters" element="tns:EnviaCacambaObra_Local" />
+  </wsdl:message>
+  <wsdl:message name="EnviaCacambaObra_LocalSoapOut">
+    <wsdl:part name="parameters" element="tns:EnviaCacambaObra_LocalResponse" />
+  </wsdl:message>
+  <wsdl:message name="RetirarCacambaObraSoapIn">
+    <wsdl:part name="parameters" element="tns:RetirarCacambaObra" />
+  </wsdl:message>
+  <wsdl:message name="RetirarCacambaObraSoapOut">
+    <wsdl:part name="parameters" element="tns:RetirarCacambaObraResponse" />
+  </wsdl:message>
+  <wsdl:message name="EnviaBasculanteSoapIn">
+    <wsdl:part name="parameters" element="tns:EnviaBasculante" />
+  </wsdl:message>
+  <wsdl:message name="EnviaBasculanteSoapOut">
+    <wsdl:part name="parameters" element="tns:EnviaBasculanteResponse" />
+  </wsdl:message>
+  <wsdl:message name="RecebeCtrGGSoapIn">
+    <wsdl:part name="parameters" element="tns:RecebeCtrGG" />
+  </wsdl:message>
+  <wsdl:message name="RecebeCtrGGSoapOut">
+    <wsdl:part name="parameters" element="tns:RecebeCtrGGResponse" />
+  </wsdl:message>
+  <wsdl:message name="RecebeCtrATTSoapIn">
+    <wsdl:part name="parameters" element="tns:RecebeCtrATT" />
+  </wsdl:message>
+  <wsdl:message name="RecebeCtrATTSoapOut">
+    <wsdl:part name="parameters" element="tns:RecebeCtrATTResponse" />
+  </wsdl:message>
+  <wsdl:portType name="WSColetasSoap">
+    <wsdl:operation name="ListaPrefeituras">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Retorna a listagem das Prefeituras Credenciadas</wsdl:documentation>
+      <wsdl:input message="tns:ListaPrefeiturasSoapIn" />
+      <wsdl:output message="tns:ListaPrefeiturasSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="ListaDestinacao">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Retorna a listagem dos Destinos Finais disponíveis para destinação</wsdl:documentation>
+      <wsdl:input message="tns:ListaDestinacaoSoapIn" />
+      <wsdl:output message="tns:ListaDestinacaoSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="ListaTipoVeiculos">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Retorna a listagem dos Tipos de Veículos disponíveis para transporte</wsdl:documentation>
+      <wsdl:input message="tns:ListaTipoVeiculosSoapIn" />
+      <wsdl:output message="tns:ListaTipoVeiculosSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="ListaClassesResiduos">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Retorna a listagem das Classes de Resíduos cadastradas</wsdl:documentation>
+      <wsdl:input message="tns:ListaClassesResiduosSoapIn" />
+      <wsdl:output message="tns:ListaClassesResiduosSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="ListaMTRs">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Retorna a listagem de MTRs</wsdl:documentation>
+      <wsdl:input message="tns:ListaMTRsSoapIn" />
+      <wsdl:output message="tns:ListaMTRsSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="ListaCTRDestino">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Retorna a listagem dos Destinos Finais disponíveis para destinação</wsdl:documentation>
+      <wsdl:input message="tns:ListaCTRDestinoSoapIn" />
+      <wsdl:output message="tns:ListaCTRDestinoSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="ConsultarCTR">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Consulta se uma MTR pertence a um determinado transportador</wsdl:documentation>
+      <wsdl:input message="tns:ConsultarCTRSoapIn" />
+      <wsdl:output message="tns:ConsultarCTRSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="ExcluiCTR">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Excluir uma CTR</wsdl:documentation>
+      <wsdl:input message="tns:ExcluiCTRSoapIn" />
+      <wsdl:output message="tns:ExcluiCTRSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="ConsultaCTRs">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Retorna a listagem de MTRs</wsdl:documentation>
+      <wsdl:input message="tns:ConsultaCTRsSoapIn" />
+      <wsdl:output message="tns:ConsultaCTRsSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="ListaClassificacao">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Retorna a listagem das Classificações cadastradas</wsdl:documentation>
+      <wsdl:input message="tns:ListaClassificacaoSoapIn" />
+      <wsdl:output message="tns:ListaClassificacaoSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="SolicitaCTR">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Emite CTR's pendentes de envio à obra. Informando apenas um tipo de Resíduo</wsdl:documentation>
+      <wsdl:input message="tns:SolicitaCTRSoapIn" />
+      <wsdl:output message="tns:SolicitaCTRSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="SolicitaCTR_MultiplosResiduos">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Emite CTR's pendentes de envio à obra. Informando múltiplos tipos de Resíduos</wsdl:documentation>
+      <wsdl:input message="tns:SolicitaCTR_MultiplosResiduosSoapIn" />
+      <wsdl:output message="tns:SolicitaCTR_MultiplosResiduosSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="SolicitaCTR_Local">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Emite CTR's pendentes de envio à obra. Informando apenas um tipo de Resíduo + Local Estacionamento Caçamba</wsdl:documentation>
+      <wsdl:input message="tns:SolicitaCTR_LocalSoapIn" />
+      <wsdl:output message="tns:SolicitaCTR_LocalSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="SolicitaCTR_LocalMultiplosResiduos">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Emite CTR's pendentes de envio à obra. Informando múltiplos tipos de Resíduos + Local Estacionamento Caçamba</wsdl:documentation>
+      <wsdl:input message="tns:SolicitaCTR_LocalMultiplosResiduosSoapIn" />
+      <wsdl:output message="tns:SolicitaCTR_LocalMultiplosResiduosSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="SolicitaCTR_PGRCC">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Emite CTR's pendentes de envio à obra. Informando múltiplos tipos de Resíduos + Local Estacionamento Caçamba + Número do PGRCC</wsdl:documentation>
+      <wsdl:input message="tns:SolicitaCTR_PGRCCSoapIn" />
+      <wsdl:output message="tns:SolicitaCTR_PGRCCSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="EnviaCacambaObra">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Envia Caçamba para Obra</wsdl:documentation>
+      <wsdl:input message="tns:EnviaCacambaObraSoapIn" />
+      <wsdl:output message="tns:EnviaCacambaObraSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="EnviaCacambaObra_Local">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Envia Caçamba para Obra Informando Local de Estacionamento da Caçamba</wsdl:documentation>
+      <wsdl:input message="tns:EnviaCacambaObra_LocalSoapIn" />
+      <wsdl:output message="tns:EnviaCacambaObra_LocalSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="RetirarCacambaObra">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Retira Caçamba da Obra</wsdl:documentation>
+      <wsdl:input message="tns:RetirarCacambaObraSoapIn" />
+      <wsdl:output message="tns:RetirarCacambaObraSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="EnviaBasculante">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Envia Basculante para o Destino Final</wsdl:documentation>
+      <wsdl:input message="tns:EnviaBasculanteSoapIn" />
+      <wsdl:output message="tns:EnviaBasculanteSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="RecebeCtrGG">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Recebimento de CTRs do Tipo GG no Destino Final</wsdl:documentation>
+      <wsdl:input message="tns:RecebeCtrGGSoapIn" />
+      <wsdl:output message="tns:RecebeCtrGGSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="RecebeCtrATT">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Recebimento de CTRs do Tipo ATT no Destino Final</wsdl:documentation>
+      <wsdl:input message="tns:RecebeCtrATTSoapIn" />
+      <wsdl:output message="tns:RecebeCtrATTSoapOut" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="WSColetasSoap" type="tns:WSColetasSoap">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="ListaPrefeituras">
+      <soap:operation soapAction="http://tempuri.org/ListaPrefeituras" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListaDestinacao">
+      <soap:operation soapAction="http://tempuri.org/ListaDestinacao" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListaTipoVeiculos">
+      <soap:operation soapAction="http://tempuri.org/ListaTipoVeiculos" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListaClassesResiduos">
+      <soap:operation soapAction="http://tempuri.org/ListaClassesResiduos" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListaMTRs">
+      <soap:operation soapAction="http://tempuri.org/ListaMTRs" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListaCTRDestino">
+      <soap:operation soapAction="http://tempuri.org/ListaCTRDestino" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ConsultarCTR">
+      <soap:operation soapAction="http://tempuri.org/ConsultarCTR" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ExcluiCTR">
+      <soap:operation soapAction="http://tempuri.org/ExcluiCTR" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ConsultaCTRs">
+      <soap:operation soapAction="http://tempuri.org/ConsultaCTRs" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListaClassificacao">
+      <soap:operation soapAction="http://tempuri.org/ListaClassificacao" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="SolicitaCTR">
+      <soap:operation soapAction="http://tempuri.org/SolicitaCTR" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="SolicitaCTR_MultiplosResiduos">
+      <soap:operation soapAction="http://tempuri.org/SolicitaCTR_MultiplosResiduos" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="SolicitaCTR_Local">
+      <soap:operation soapAction="http://tempuri.org/SolicitaCTR_Local" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="SolicitaCTR_LocalMultiplosResiduos">
+      <soap:operation soapAction="http://tempuri.org/SolicitaCTR_LocalMultiplosResiduos" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="SolicitaCTR_PGRCC">
+      <soap:operation soapAction="http://tempuri.org/SolicitaCTR_PGRCC" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="EnviaCacambaObra">
+      <soap:operation soapAction="http://tempuri.org/EnviaCacambaObra" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="EnviaCacambaObra_Local">
+      <soap:operation soapAction="http://tempuri.org/EnviaCacambaObra_Local" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="RetirarCacambaObra">
+      <soap:operation soapAction="http://tempuri.org/RetirarCacambaObra" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="EnviaBasculante">
+      <soap:operation soapAction="http://tempuri.org/EnviaBasculante" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="RecebeCtrGG">
+      <soap:operation soapAction="http://tempuri.org/RecebeCtrGG" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="RecebeCtrATT">
+      <soap:operation soapAction="http://tempuri.org/RecebeCtrATT" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="WSColetasSoap12" type="tns:WSColetasSoap">
+    <soap12:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="ListaPrefeituras">
+      <soap12:operation soapAction="http://tempuri.org/ListaPrefeituras" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListaDestinacao">
+      <soap12:operation soapAction="http://tempuri.org/ListaDestinacao" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListaTipoVeiculos">
+      <soap12:operation soapAction="http://tempuri.org/ListaTipoVeiculos" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListaClassesResiduos">
+      <soap12:operation soapAction="http://tempuri.org/ListaClassesResiduos" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListaMTRs">
+      <soap12:operation soapAction="http://tempuri.org/ListaMTRs" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListaCTRDestino">
+      <soap12:operation soapAction="http://tempuri.org/ListaCTRDestino" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ConsultarCTR">
+      <soap12:operation soapAction="http://tempuri.org/ConsultarCTR" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ExcluiCTR">
+      <soap12:operation soapAction="http://tempuri.org/ExcluiCTR" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ConsultaCTRs">
+      <soap12:operation soapAction="http://tempuri.org/ConsultaCTRs" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListaClassificacao">
+      <soap12:operation soapAction="http://tempuri.org/ListaClassificacao" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="SolicitaCTR">
+      <soap12:operation soapAction="http://tempuri.org/SolicitaCTR" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="SolicitaCTR_MultiplosResiduos">
+      <soap12:operation soapAction="http://tempuri.org/SolicitaCTR_MultiplosResiduos" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="SolicitaCTR_Local">
+      <soap12:operation soapAction="http://tempuri.org/SolicitaCTR_Local" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="SolicitaCTR_LocalMultiplosResiduos">
+      <soap12:operation soapAction="http://tempuri.org/SolicitaCTR_LocalMultiplosResiduos" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="SolicitaCTR_PGRCC">
+      <soap12:operation soapAction="http://tempuri.org/SolicitaCTR_PGRCC" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="EnviaCacambaObra">
+      <soap12:operation soapAction="http://tempuri.org/EnviaCacambaObra" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="EnviaCacambaObra_Local">
+      <soap12:operation soapAction="http://tempuri.org/EnviaCacambaObra_Local" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="RetirarCacambaObra">
+      <soap12:operation soapAction="http://tempuri.org/RetirarCacambaObra" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="EnviaBasculante">
+      <soap12:operation soapAction="http://tempuri.org/EnviaBasculante" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="RecebeCtrGG">
+      <soap12:operation soapAction="http://tempuri.org/RecebeCtrGG" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="RecebeCtrATT">
+      <soap12:operation soapAction="http://tempuri.org/RecebeCtrATT" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="WSColetas">
+    <wsdl:port name="WSColetasSoap" binding="tns:WSColetasSoap">
+      <soap:address location="http://ws.coletas.online/WSColetas.asmx" />
+    </wsdl:port>
+    <wsdl:port name="WSColetasSoap12" binding="tns:WSColetasSoap12">
+      <soap12:address location="http://ws.coletas.online/WSColetas.asmx" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>
