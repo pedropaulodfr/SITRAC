@@ -1,0 +1,183 @@
+import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { conferirSenha, hashSenha } from '../../src/auth/password';
+import { CONTA_A, CONTA_B, makeHarness, ORIGIN, type Harness } from '../helpers/app-harness';
+
+const SENHA = 'uma-senha-bem-longa-123';
+let hash = '';
+beforeAll(async () => {
+  hash = await hashSenha(SENHA);
+});
+
+let dir: string;
+let arquivo: string;
+let h: Harness | undefined;
+beforeEach(() => {
+  dir = mkdtempSync(path.join(tmpdir(), 'sitrac-adm-'));
+  arquivo = path.join(dir, 'a.json');
+  writeFileSync(
+    arquivo,
+    JSON.stringify({
+      clientes: [
+        { empresa: 'Empresa X', prefeitura: '01', usuarios: ['transportadora'], situacao: 'ativa' },
+        { empresa: 'Empresa Y', prefeitura: '02', usuarios: ['outra-empresa'], situacao: 'ativa' },
+      ],
+    }),
+  );
+});
+afterEach(async () => {
+  await h?.close();
+  h = undefined;
+  rmSync(dir, { recursive: true, force: true });
+});
+afterAll(() => undefined);
+
+const subir = async (extra: Record<string, string> = {}) => {
+  h = await makeHarness({ ASSINATURAS_ARQUIVO: arquivo, ADMIN_ATIVO: 'true', ADMIN_CREDENCIAIS: `ana:${hash}`, ...extra });
+  return h;
+};
+const headers = { origin: ORIGIN, 'content-type': 'application/json' };
+
+async function entrarAdmin(app: Harness['app'], usuario = 'ana', senha = SENHA) {
+  const res = await app.inject({ method: 'POST', url: '/admin/api/entrar', headers, payload: JSON.stringify({ usuario, senha }) });
+  const cookie = res.cookies.find((c) => c.name === 'sitrac.adm')?.value;
+  return { res, cookie, csrf: res.statusCode === 200 ? (res.json() as { csrfToken: string }).csrfToken : '' };
+}
+const post = (app: Harness['app'], cookie: string, csrf: string, url: string, body: unknown, comCsrf = true) =>
+  app.inject({ method: 'POST', url, cookies: { 'sitrac.adm': cookie }, headers: { ...headers, ...(comCsrf ? { 'x-csrf-token': csrf } : {}) }, payload: JSON.stringify(body) });
+const get = (app: Harness['app'], cookie: string, url: string) => app.inject({ method: 'GET', url, cookies: { 'sitrac.adm': cookie } });
+
+describe('senha', () => {
+  it('confere a senha certa e recusa a errada', async () => {
+    expect(await conferirSenha(SENHA, hash)).toBe(true);
+    expect(await conferirSenha('outra', hash)).toBe(false);
+    expect(await conferirSenha(SENHA, 'lixo')).toBe(false);
+    expect(hash).not.toContain(SENHA);
+  });
+});
+
+describe('painel desligado', () => {
+  it('sem ADMIN_ATIVO as rotas não existem', async () => {
+    h = await makeHarness({ ASSINATURAS_ARQUIVO: arquivo });
+    const r = await h.app.inject({ method: 'POST', url: '/admin/api/entrar', headers, payload: '{}' });
+    expect(r.statusCode).toBe(404);
+  });
+  it('ADMIN_ATIVO sem credenciais ou sem arquivo impede o servidor de subir', async () => {
+    await expect(makeHarness({ ADMIN_ATIVO: 'true', ASSINATURAS_ARQUIVO: arquivo })).rejects.toThrow(/ADMIN_CREDENCIAIS/);
+    await expect(makeHarness({ ADMIN_ATIVO: 'true', ADMIN_CREDENCIAIS: `ana:${hash}` })).rejects.toThrow(/ASSINATURAS_ARQUIVO/);
+    await expect(makeHarness({ ADMIN_ATIVO: 'true', ASSINATURAS_ARQUIVO: arquivo, ADMIN_CREDENCIAIS: 'ana:texto-puro' })).rejects.toThrow(/usuario:hash/);
+  });
+});
+
+describe('login do admin', () => {
+  it('entra com a senha certa; recusa a errada com a mesma mensagem para usuário inexistente', async () => {
+    const { app } = await subir();
+    const ok = await entrarAdmin(app);
+    expect(ok.res.statusCode).toBe(200);
+    const errada = await entrarAdmin(app, 'ana', 'senha-errada-aaaa');
+    const inexistente = await entrarAdmin(app, 'ninguem', 'senha-errada-aaaa');
+    expect(errada.res.statusCode).toBe(401);
+    expect(inexistente.res.json()).toEqual(errada.res.json());
+  });
+
+  it('bloqueia depois de várias falhas', async () => {
+    const { app } = await subir();
+    for (let i = 0; i < 5; i++) await entrarAdmin(app, 'ana', 'errada-errada-1');
+    const r = await entrarAdmin(app, 'ana', SENHA);
+    expect(r.res.statusCode).toBe(429);
+  });
+
+  it('rejeita origem de outro site e sem sessão não lista nada', async () => {
+    const { app } = await subir();
+    const fora = await app.inject({ method: 'POST', url: '/admin/api/entrar', headers: { ...headers, origin: 'http://evil.test' }, payload: JSON.stringify({ usuario: 'ana', senha: SENHA }) });
+    expect(fora.statusCode).toBe(403);
+    expect((await app.inject({ method: 'GET', url: '/admin/api/clientes' })).statusCode).toBe(401);
+    expect((await app.inject({ method: 'GET', url: '/admin/api/auditoria' })).statusCode).toBe(401);
+  });
+
+  it('o cookie do cliente comum não vale no painel', async () => {
+    const harness = await subir();
+    const cliente = await harness.login(CONTA_A);
+    const r = await harness.app.inject({ method: 'GET', url: '/admin/api/clientes', cookies: { 'sitrac.adm': cliente.cookie } });
+    expect(r.statusCode).toBe(401);
+  });
+});
+
+describe('gestão de clientes', () => {
+  it('lista, suspende e reativa; o cliente suspenso perde o acesso e o outro não', async () => {
+    const harness = await subir();
+    const { app } = harness;
+    const { cookie, csrf } = await entrarAdmin(app);
+    const lista = (await get(app, cookie!, '/admin/api/clientes')).json();
+    expect(lista.itens.map((c: { empresa: string }) => c.empresa)).toEqual(['Empresa X', 'Empresa Y']);
+
+    const sx = await harness.login(CONTA_A);
+    expect((await sx.get('/api/ctrs')).statusCode).toBe(200);
+    expect((await post(app, cookie!, csrf, '/admin/api/clientes/situacao', { empresa: 'empresa x', situacao: 'suspensa' })).statusCode).toBe(200);
+    harness.clock.now += 6_000;
+    expect((await sx.get('/api/ctrs')).statusCode).toBe(403);
+    expect((await (await harness.login(CONTA_B)).get('/api/ctrs')).statusCode).toBe(200);
+
+    expect((await post(app, cookie!, csrf, '/admin/api/clientes/situacao', { empresa: 'Empresa X', situacao: 'ativa' })).statusCode).toBe(200);
+    harness.clock.now += 6_000;
+    expect((await harness.login(CONTA_A).then((s) => s.get('/api/ctrs'))).statusCode).toBe(200);
+  });
+
+  it('adiciona, muda vencimento, mexe em usuários e remove', async () => {
+    const { app } = await subir();
+    const { cookie, csrf } = await entrarAdmin(app);
+    const p = (url: string, body: unknown) => post(app, cookie!, csrf, `/admin/api/clientes/${url}`, body);
+    expect((await p('adicionar', { empresa: 'Nova', prefeitura: '03', usuarios: ['n1'], vencimento: '2027-01-31' })).statusCode).toBe(200);
+    expect((await p('vencimento', { empresa: 'Nova', vencimento: null })).statusCode).toBe(200);
+    expect((await p('usuarios', { empresa: 'Nova', adicionar: ['n2'], remover: ['n1'] })).statusCode).toBe(200);
+    const nova = (await get(app, cookie!, '/admin/api/clientes')).json().itens.find((c: { empresa: string }) => c.empresa === 'Nova');
+    expect(nova.usuarios).toEqual(['n2']);
+    expect(nova.vencimento).toBeUndefined();
+    expect((await p('remover', { empresa: 'Nova' })).statusCode).toBe(200);
+    expect(readFileSync(arquivo, 'utf8')).not.toContain('Nova');
+  });
+
+  it('recusa o que deixaria a lista inválida e não grava nada', async () => {
+    const { app } = await subir();
+    const { cookie, csrf } = await entrarAdmin(app);
+    const antes = readFileSync(arquivo, 'utf8');
+    const p = (url: string, body: unknown) => post(app, cookie!, csrf, `/admin/api/clientes/${url}`, body);
+    expect((await p('adicionar', { empresa: 'empresa x', prefeitura: '09', usuarios: ['z'] })).statusCode).toBe(422); // nome repetido
+    expect((await p('adicionar', { empresa: 'Z', prefeitura: '01', usuarios: ['Transportadora'] })).statusCode).toBe(422); // usuário repetido
+    expect((await p('usuarios', { empresa: 'Empresa X', remover: ['transportadora'] })).statusCode).toBe(422); // ficaria sem usuário
+    expect((await p('situacao', { empresa: 'Inexistente', situacao: 'suspensa' })).statusCode).toBe(404);
+    expect((await p('vencimento', { empresa: 'Empresa X', vencimento: '31/12/2026' })).statusCode).toBe(422);
+    expect(readFileSync(arquivo, 'utf8')).toBe(antes);
+  });
+
+  it('exige o token CSRF nas alterações', async () => {
+    const { app } = await subir();
+    const { cookie, csrf } = await entrarAdmin(app);
+    const r = await post(app, cookie!, csrf, '/admin/api/clientes/remover', { empresa: 'Empresa X' }, false);
+    expect(r.statusCode).toBe(403);
+    expect(readFileSync(arquivo, 'utf8')).toContain('Empresa X');
+  });
+
+  it('grava com permissão restrita e registra a auditoria sem senha', async () => {
+    const { app } = await subir();
+    const { cookie, csrf } = await entrarAdmin(app);
+    await post(app, cookie!, csrf, '/admin/api/clientes/situacao', { empresa: 'Empresa Y', situacao: 'aviso' });
+    if (process.platform !== 'win32') expect(statSync(arquivo).mode & 0o077).toBe(0);
+    const itens = (await get(app, cookie!, '/admin/api/auditoria')).json().itens as { acao: string; admin: string; empresa?: string }[];
+    expect(itens.some((i) => i.acao === 'situacao' && i.empresa === 'Empresa Y' && i.admin === 'ana')).toBe(true);
+    expect(JSON.stringify(itens)).not.toContain(SENHA);
+    const falho = await entrarAdmin(app, 'ana', 'errada-errada-1');
+    expect(falho.res.statusCode).toBe(401);
+    const log = (await get(app, cookie!, '/admin/api/auditoria')).json().itens as { acao: string }[];
+    expect(log.some((i) => i.acao === 'login-falhou')).toBe(true);
+  });
+
+  it('sair encerra a sessão do admin', async () => {
+    const { app } = await subir();
+    const { cookie, csrf } = await entrarAdmin(app);
+    expect((await post(app, cookie!, csrf, '/admin/api/sair', {})).statusCode).toBe(200);
+    expect((await get(app, cookie!, '/admin/api/clientes')).statusCode).toBe(401);
+  });
+});

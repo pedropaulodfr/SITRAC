@@ -26,6 +26,9 @@ os problemas de uma vez (sem imprimir valores secretos).
 | `LOG_LEVEL` | `silent` em teste, `info` em produção, `debug` no resto | — | `fatal`, `error`, `warn`, `info`, `debug`, `trace` ou `silent`. Os logs nunca levam cookie, token, senha, corpo nem a query string. |
 | `ASSINATURAS_ARQUIVO` | vazio (= controle desligado, todos entram) | **Recomendada em produção** | Caminho do arquivo JSON com a lista de clientes liberados. Com ele, quem não está na lista ou está suspenso não entra. Ver [`assinaturas.md`](assinaturas.md). Mantenha o arquivo fora do repositório e em disco persistente. |
 | `ASSINATURAS_CARENCIA_DIAS` | `5` | — | Dias de aviso depois do `vencimento` de um cliente antes do bloqueio automático (0–90). |
+| `ASSINATURAS_AUDITORIA` | `<ASSINATURAS_ARQUIVO>.auditoria.jsonl` | — | Arquivo do histórico de alterações do painel de administração (uma linha JSON por ação, sem senhas). Também não pode ficar numa pasta servida ao navegador. |
+| `ADMIN_ATIVO` | `false` | — | Liga o painel de administração em `/admin`. Desligado, as rotas `/admin/api/*` não existem (404). Exige `ASSINATURAS_ARQUIVO` e `ADMIN_CREDENCIAIS`. Ver [`assinaturas.md`](assinaturas.md). |
+| `ADMIN_CREDENCIAIS` | vazio | **Sim, com `ADMIN_ATIVO`** | Administradores no formato `usuario:hash`, separados por vírgula. O hash (scrypt, nunca a senha) sai de `npm run admin:senha -- <usuario>`. |
 | `SERVE_WEB` | `false` (sempre ligado em produção) | — | O servidor entrega a interface compilada. Só funciona se `WEB_DIST_DIR/index.html` existir (`npm run build`). |
 | `WEB_DIST_DIR` | `dist/web` | — | Pasta da interface compilada. |
 

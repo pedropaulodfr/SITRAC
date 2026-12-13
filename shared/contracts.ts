@@ -385,3 +385,40 @@ export interface ErroResposta {
   ok: false;
   erro: ErroApi;
 }
+
+/* ------------------------------------------------------------------ painel de administração (assinaturas) */
+
+export type AssinaturaSituacao = 'ativa' | 'aviso' | 'suspensa';
+/** Situação de fato, já considerando vencimento e carência. */
+export type AssinaturaEfetiva = 'ativa' | 'aviso' | 'suspensa' | 'vencida';
+
+export interface AdminClienteDTO {
+  empresa: string;
+  prefeitura: string;
+  usuarios: string[];
+  situacao: AssinaturaSituacao;
+  efetiva: AssinaturaEfetiva;
+  vencimento?: string;
+  observacao?: string;
+}
+
+export interface AdminSessaoDTO {
+  autenticado: boolean;
+  usuario?: string;
+  csrfToken?: string;
+  expiraEm?: string;
+}
+
+export interface AdminClientesResposta {
+  itens: AdminClienteDTO[];
+  carenciaDias: number;
+}
+
+export interface AdminAuditoriaDTO {
+  em: string;
+  admin: string;
+  acao: string;
+  empresa?: string;
+  detalhe?: string;
+  ip: string;
+}

@@ -12,7 +12,7 @@
  *  - situação `ativa`             → entra; se o `vencimento` passou, vira aviso e, depois da carência, bloqueio automático.
  * Sem `ASSINATURAS_ARQUIVO` o controle fica desligado e todos entram (comportamento anterior).
  */
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { z } from 'zod';
 
 export const SITUACOES = ['ativa', 'aviso', 'suspensa'] as const;
@@ -54,7 +54,11 @@ export function lerArquivo(texto: string): Arquivo {
   const r = arquivoSchema.safeParse(json);
   if (!r.success) throw new Error(`arquivo de assinaturas inválido: ${r.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`);
   const vistos = new Set<string>();
+  const empresas = new Set<string>();
   for (const c of r.data.clientes) {
+    const nome = c.empresa.toLowerCase();
+    if (empresas.has(nome)) throw new Error(`arquivo de assinaturas inválido: a empresa "${c.empresa}" aparece mais de uma vez`);
+    empresas.add(nome);
     for (const u of c.usuarios) {
       const k = chaveUsuario(c.prefeitura, u);
       if (vistos.has(k)) throw new Error(`arquivo de assinaturas inválido: o usuário "${u}" da prefeitura ${c.prefeitura} aparece mais de uma vez`);
@@ -104,6 +108,11 @@ export class Assinaturas {
     this.recarregarSePreciso();
     const cliente = this.indice.get(chaveUsuario(prefeitura, usuario));
     if (!cliente) return { liberado: false, situacao: 'sem-contrato' };
+    return this.avaliar(cliente);
+  }
+
+  /** Situação efetiva de um cliente (aplica vencimento e carência). */
+  avaliar(cliente: Cliente): Veredito {
     if (cliente.situacao === 'suspensa') return { liberado: false, situacao: 'suspensa', empresa: cliente.empresa };
     if (cliente.situacao === 'aviso') {
       return {
@@ -126,6 +135,33 @@ export class Assinaturas {
       }
     }
     return { liberado: true, situacao: 'ativa' };
+  }
+
+  /** Lista atual, relida do arquivo (para o painel de administração). */
+  listar(): Cliente[] {
+    if (!this.arquivo) return [];
+    this.carregar(false);
+    return [...new Set(this.indice.values())];
+  }
+
+  /**
+   * Altera a lista de forma segura: relê o arquivo, aplica a mudança, VALIDA o resultado e só então troca o arquivo
+   * (gravação em arquivo temporário + renomear, permissão 600). Se a mudança deixar a lista inválida, nada é gravado.
+   * O Node roda uma operação por vez, então duas alterações do painel não se misturam.
+   */
+  alterar(mudar: (dados: Arquivo) => void): Arquivo {
+    const caminho = this.arquivo;
+    if (!caminho) throw new Error('o controle de assinaturas está desligado (ASSINATURAS_ARQUIVO não definido)');
+    const dados = lerArquivo(readFileSync(caminho, 'utf8'));
+    mudar(dados);
+    const texto = `${JSON.stringify(dados, null, 2)}\n`;
+    const valido = lerArquivo(texto);
+    const tmp = `${caminho}.tmp`;
+    writeFileSync(tmp, texto, { encoding: 'utf8', mode: 0o600 });
+    renameSync(tmp, caminho);
+    this.mtime = -1;
+    this.carregar(false);
+    return valido;
   }
 
   private recarregarSePreciso(): void {

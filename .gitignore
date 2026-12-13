@@ -34,5 +34,5 @@ Thumbs.db
 docs/referencia/*.docx
 
 # Lista de clientes do SITRAC (dados comerciais, sem CTRs)
-assinaturas*.json
+assinaturas*
 *.assinaturas.json

@@ -23,7 +23,8 @@
     "rcc:smoke": "tsx --tsconfig server/tsconfig.json tools/rcc-smoke.ts",
     "docs:diagramas": "node tools/diagramas/build.mjs",
     "scan:segredos": "tsx --tsconfig server/tsconfig.json tools/scan-secrets.ts",
-    "assinaturas": "tsx --tsconfig server/tsconfig.json tools/assinaturas.ts"
+    "assinaturas": "tsx --tsconfig server/tsconfig.json tools/assinaturas.ts",
+    "admin:senha": "tsx --tsconfig server/tsconfig.json tools/admin-senha.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.5",

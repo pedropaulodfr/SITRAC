@@ -1,4 +1,4 @@
-import { lazy } from 'react';
+import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router';
 import { AppShell } from './components/shell';
 import { CacambasHubPage } from './pages/cacambas-hub';
@@ -10,6 +10,9 @@ import { LoginPage } from './pages/login';
 import { NotFoundPage } from './pages/not-found';
 import { ObrasPage } from './pages/obras';
 import { PrefeituraPage } from './pages/prefeitura';
+
+// O painel de administração é um pedaço à parte: quem usa o SITRAC no dia a dia nunca baixa esse código.
+const AdminPage = lazy(() => import('./pages/admin/admin').then((m) => ({ default: m.AdminPage })));
 
 // Os formulários (react-hook-form + validações) só são baixados quando alguém abre um deles.
 const EmitirPage = lazy(() => import('./pages/emitir').then((m) => ({ default: m.EmitirPage })));
@@ -23,6 +26,7 @@ export function App() {
     <Routes>
       <Route path="/" element={<PrefeituraPage />} />
       <Route path="/entrar/:codigo" element={<LoginPage />} />
+      <Route path="/admin" element={<Suspense fallback={null}><AdminPage /></Suspense>} />
       <Route element={<AppShell />}>
         <Route path="/painel" element={<DashboardPage />} />
         <Route path="/ctrs" element={<CtrListPage />} />

@@ -48,3 +48,33 @@ O arquivo traz nomes de empresas, usuários do RCC e quem está em atraso: trate
 - O comando `npm run assinaturas` grava com permissão `600` (só o dono). No Linux, o servidor registra um aviso no log se o arquivo estiver legível ou gravável por outros usuários (`chmod 600 arquivo`).
 - Guarde-o em disco persistente, fora da pasta do código, e dê escrita só a quem administra a lista.
 - Faça backup cifrado. Não coloque telefone, CNPJ ou outro dado sensível no campo `observacao`.
+
+## Painel de administração (`/admin`)
+
+Gerencia a mesma lista pelo navegador: resumo por situação, busca, adicionar cliente, suspender, avisar pendência, reativar, mudar vencimento,
+adicionar/remover usuários do RCC, remover cliente e **histórico das alterações**. Decisão: [ADR 0009](adr/0009-painel-admin-assinaturas.md).
+
+**Desligado por padrão.** Para ligar:
+
+1. Gere a senha de cada administrador (digitada sem aparecer; só o hash é mostrado; mínimo 12 caracteres):
+   ```powershell
+   npm run admin:senha -- ana
+   ```
+2. No `.env.prod` (nunca no Git) coloque `ADMIN_ATIVO=true` e `ADMIN_CREDENCIAIS=ana:<hash>` (vários administradores: separe por vírgula). Exige `ASSINATURAS_ARQUIVO`.
+3. Reinicie o servidor e abra `https://seu-endereço/admin`.
+
+Proteções: login próprio (hash scrypt, não o do RCC), limite de tentativas, sessão curta (15 min parado, 2 h no máximo), cookie `HttpOnly`/`SameSite=Strict`,
+`Origin` + token CSRF em toda alteração, validação antes de gravar (uma alteração que deixaria a lista inválida é recusada e nada é gravado) e auditoria em
+`ASSINATURAS_AUDITORIA`. As mensagens de login não dizem se o erro foi o usuário ou a senha.
+
+### Camada extra recomendada: Cloudflare Access
+
+O SITRAC já sai para a internet por um túnel da Cloudflare. Em *Zero Trust → Access → Applications*, crie uma aplicação **self-hosted** para
+`sitrac.spaceapps.online/admin*` com uma política "Allow" só para os e-mails dos administradores (código por e-mail ou Google). Assim quem não for
+administrador nem chega ao login do painel. É configuração na sua conta da Cloudflare, não código do SITRAC.
+
+### Limites
+
+- Quem entrar no painel libera ou bloqueia qualquer cliente (mas não vê CTRs nem senhas do RCC): por isso as camadas acima e o painel desligado quando não for usado.
+- O comando `npm run assinaturas` e o painel gravam o mesmo arquivo; não os use ao mesmo tempo.
+- As sessões do painel ficam na memória: reiniciar o servidor exige entrar de novo. Continua valendo uma instância só.

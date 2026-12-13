@@ -19,6 +19,7 @@ import { TtlCache } from './cache/ttl-cache';
 import type { AppConfig, TrustProxy } from './config/env';
 import type { AppContext } from './context';
 import { appError, traduzirErro } from './http/errors';
+import { adminRoutes } from './admin/rotas';
 import { consultasRoutes } from './routes/consultas';
 import { operacoesRoutes } from './routes/operacoes';
 import { sessaoRoutes } from './routes/sessao';
@@ -164,7 +165,7 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
   // Toda resposta da API sai com identificador do pedido e sem cache (dado de sessão e operacional).
   app.addHook('onSend', async (request, reply, payload) => {
     void reply.header('x-request-id', request.id);
-    if (request.url.startsWith('/api/')) void reply.header('cache-control', 'no-store');
+    if (request.url.startsWith('/api/') || request.url.startsWith('/admin/api/')) void reply.header('cache-control', 'no-store');
     return payload;
   });
 
@@ -180,6 +181,7 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
   sessaoRoutes(app, context);
   consultasRoutes(app, context);
   operacoesRoutes(app, context);
+  if (config.admin.ativo) adminRoutes(app, context);
 
   // ---- interface web (produção, ou quando SERVE_WEB=true)
   const webDir = path.resolve(config.webDistDir);
@@ -194,7 +196,7 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
       },
     });
     app.setNotFoundHandler((request, reply) => {
-      if (request.url.startsWith('/api/')) {
+      if (request.url.startsWith('/api/') || request.url.startsWith('/admin/api/')) {
         const erro = appError(404, 'negocio', 'Endereço não encontrado', 'Esta rota da API não existe.').erro;
         return reply.status(404).send({ ok: false, erro });
       }

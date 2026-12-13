@@ -12,6 +12,7 @@ import { isIP } from 'node:net';
 import path from 'node:path';
 import { z } from 'zod';
 import { parseKey } from '../auth/crypto';
+import { formatoDeHashValido } from '../auth/password';
 
 const DEFAULT_RCC_ENDPOINT = 'https://ws.coletas.online/WSColetas.asmx';
 const OFFICIAL_RCC_HOST = 'ws.coletas.online';
@@ -128,6 +129,9 @@ const rawSchema = z.object({
   RCC_FICHA_ALLOWED_HOSTS: list,
   ASSINATURAS_ARQUIVO: z.string().trim().optional(),
   ASSINATURAS_CARENCIA_DIAS: intInRange('ASSINATURAS_CARENCIA_DIAS', 5, 0, 90),
+  ASSINATURAS_AUDITORIA: z.string().trim().optional(),
+  ADMIN_ATIVO: flag(false),
+  ADMIN_CREDENCIAIS: z.string().optional(),
   SERVE_WEB: flag(false),
   WEB_DIST_DIR: z.string().trim().default('dist/web'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).optional(),
@@ -166,6 +170,8 @@ export interface AppConfig {
   ambiente: { tipo: AmbienteTipo; rotulo: string };
   /** Lista de liberação de clientes (ver server/src/assinaturas). `undefined` = controle desligado. */
   assinaturas: { arquivo: string | undefined; carenciaDias: number };
+  /** Painel de administração das assinaturas. Desligado por padrão: com `ativo=false` as rotas /admin/api não existem (404). */
+  admin: { ativo: boolean; credenciais: ReadonlyMap<string, string>; auditoria: string | undefined };
   serveWeb: boolean;
   webDistDir: string;
   logLevel: string;
@@ -280,26 +286,48 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
     problemas.push('RCC_ENDPOINT não é uma URL válida');
   }
 
-  // ---- lista de clientes: nunca dentro da pasta que o servidor entrega ao navegador
-  if (raw.ASSINATURAS_ARQUIVO) {
-    const real = (p: string): string => {
-      const abs = path.resolve(p);
-      try {
-        return existsSync(abs) ? realpathSync(abs) : abs;
-      } catch {
-        return abs;
-      }
-    };
-    const dentro = (arquivo: string, pasta: string): boolean => {
-      const rel = path.relative(pasta, arquivo);
-      return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
-    };
-    const arquivo = real(raw.ASSINATURAS_ARQUIVO);
+  // ---- lista de clientes e auditoria: nunca dentro de pasta que o servidor entrega ao navegador
+  const real = (p: string): string => {
+    const abs = path.resolve(p);
+    try {
+      return existsSync(abs) ? realpathSync(abs) : abs;
+    } catch {
+      return abs;
+    }
+  };
+  const dentro = (arquivo: string, pasta: string): boolean => {
+    const rel = path.relative(pasta, arquivo);
+    return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+  };
+  const auditoriaArquivo = raw.ASSINATURAS_AUDITORIA ?? (raw.ASSINATURAS_ARQUIVO ? `${raw.ASSINATURAS_ARQUIVO}.auditoria.jsonl` : undefined);
+  for (const [nome, valor] of [
+    ['ASSINATURAS_ARQUIVO', raw.ASSINATURAS_ARQUIVO],
+    ['ASSINATURAS_AUDITORIA', auditoriaArquivo],
+  ] as const) {
+    if (!valor) continue;
     for (const servida of [real(raw.WEB_DIST_DIR), real('web')]) {
-      if (dentro(arquivo, servida)) {
-        problemas.push('ASSINATURAS_ARQUIVO está dentro de uma pasta que o servidor entrega ao navegador (' + path.basename(servida) + '): mova o arquivo para fora do código e da interface');
+      if (dentro(real(valor), servida)) {
+        problemas.push(`${nome} está dentro de uma pasta que o servidor entrega ao navegador (${path.basename(servida)}): mova o arquivo para fora do código e da interface`);
       }
     }
+  }
+
+  // ---- painel de administração
+  const adminCreds = new Map<string, string>();
+  if (raw.ADMIN_ATIVO) {
+    if (!raw.ASSINATURAS_ARQUIVO) problemas.push('ADMIN_ATIVO exige ASSINATURAS_ARQUIVO (o painel edita essa lista)');
+    // formato: usuario:hash,usuario2:hash2  (o hash não tem vírgula nem dois-pontos)
+    for (const item of (raw.ADMIN_CREDENCIAIS ?? '').split(',').map((x) => x.trim()).filter(Boolean)) {
+      const i = item.indexOf(':');
+      const usuario = i > 0 ? item.slice(0, i).trim().toLowerCase() : '';
+      const hash = i > 0 ? item.slice(i + 1).trim() : '';
+      if (!/^[a-z0-9._-]{3,40}$/.test(usuario) || !formatoDeHashValido(hash)) {
+        problemas.push('ADMIN_CREDENCIAIS: cada item precisa ser usuario:hash (usuario com 3 a 40 letras minúsculas, números, ponto, hífen ou sublinhado; hash gerado por "npm run admin:senha")');
+        break;
+      }
+      adminCreds.set(usuario, hash);
+    }
+    if (adminCreds.size === 0 && !problemas.some((p) => p.startsWith('ADMIN_CREDENCIAIS'))) problemas.push('ADMIN_ATIVO exige ADMIN_CREDENCIAIS com ao menos um administrador');
   }
 
   if (problemas.length > 0) throw new ConfigError(problemas);
@@ -332,6 +360,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
       ? { tipo: 'oficial', rotulo: 'RCC oficial' }
       : { tipo: 'simulado', rotulo: 'Ambiente de demonstração: o RCC é simulado e os dados são fictícios' },
     assinaturas: { arquivo: raw.ASSINATURAS_ARQUIVO, carenciaDias: raw.ASSINATURAS_CARENCIA_DIAS },
+    admin: { ativo: raw.ADMIN_ATIVO, credenciais: adminCreds, auditoria: auditoriaArquivo },
     serveWeb: raw.SERVE_WEB || isProduction,
     webDistDir: raw.WEB_DIST_DIR,
     logLevel: raw.LOG_LEVEL ?? (raw.NODE_ENV === 'test' ? 'silent' : isProduction ? 'info' : 'debug'),

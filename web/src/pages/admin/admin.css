@@ -1,0 +1,32 @@
+.adm { min-height: 100dvh; background: var(--bg, #f1f6f5); color: var(--ink, #0f2f2c); display: flex; flex-direction: column; }
+.adm--centro { align-items: center; justify-content: center; gap: 1.5rem; padding: 1.5rem; }
+.adm__card { width: min(100%, 30rem); background: #fff; border: 1px solid #cfdcd9; border-radius: 1rem; padding: 1.25rem; }
+.adm__topo { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem 1rem; background: #fff; border-bottom: 1px solid #cfdcd9; flex-wrap: wrap; }
+.adm__quem { display: flex; align-items: center; gap: .75rem; font-size: .95rem; }
+.adm__main { width: min(100%, 60rem); margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+.adm__titulo { display: flex; align-items: center; gap: .5rem; font-size: 1.6rem; margin: 0; }
+.adm__sub { font-size: 1.15rem; margin: 0 0 .5rem; }
+.adm__resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .75rem; }
+.adm__num { background: #fff; border: 1px solid #cfdcd9; border-left-width: 6px; border-radius: .75rem; padding: .6rem .8rem; display: flex; flex-direction: column; }
+.adm__num strong { font-size: 1.6rem; line-height: 1.1; }
+.adm__num--ativa { border-left-color: #0f766e; } .adm__num--aviso { border-left-color: #f5a623; }
+.adm__num--suspensa { border-left-color: #b42318; } .adm__num--vencida { border-left-color: #7a1f12; }
+.adm__barra { display: flex; gap: .75rem; align-items: flex-end; flex-wrap: wrap; }
+.adm__barra .field { flex: 1 1 14rem; }
+.adm__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+.adm__item { background: #fff; border: 1px solid #cfdcd9; border-left-width: 6px; border-radius: .75rem; padding: .9rem 1rem; display: grid; gap: .5rem; }
+.adm__item--ativa { border-left-color: #0f766e; } .adm__item--aviso { border-left-color: #f5a623; }
+.adm__item--suspensa { border-left-color: #b42318; } .adm__item--vencida { border-left-color: #7a1f12; }
+.adm__cab { display: flex; justify-content: space-between; gap: .75rem; align-items: flex-start; }
+.adm__nome { font-size: 1.1rem; }
+.adm__meta { font-size: .9rem; color: #3d5955; overflow-wrap: anywhere; }
+.adm__tag { font-size: .8rem; font-weight: 700; padding: .2rem .55rem; border-radius: 999px; white-space: nowrap; background: #e1efec; }
+.adm__tag--aviso { background: #fde9bf; } .adm__tag--suspensa { background: #f9d6d2; } .adm__tag--vencida { background: #f1c2bb; }
+.adm__acoes { display: flex; gap: .5rem; flex-wrap: wrap; }
+.adm__mais summary { cursor: pointer; font-weight: 600; font-size: .9rem; padding: .25rem 0; }
+.adm__edit { display: grid; gap: .6rem; padding-top: .5rem; max-width: 28rem; }
+.adm__chips { display: flex; gap: .4rem; flex-wrap: wrap; }
+.adm__chip { border: 1px solid #cfdcd9; background: #f1f6f5; border-radius: 999px; padding: .25rem .7rem; font: inherit; font-size: .85rem; cursor: pointer; }
+.adm__chip:disabled { opacity: .5; cursor: not-allowed; }
+.adm__hist { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; font-size: .85rem; color: #3d5955; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
