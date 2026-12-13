@@ -134,6 +134,8 @@ const rawSchema = z.object({
   ADMIN_ATIVO: flag(false),
   ADMIN_CREDENCIAIS: z.string().optional(),
   ADMIN_TOTP: z.string().optional(),
+  CEP_DATABASE_URL: z.string().trim().optional(),
+  CEP_VIACEP_URL: z.string().trim().default('https://viacep.com.br/ws'),
   SERVE_WEB: flag(false),
   WEB_DIST_DIR: z.string().trim().default('dist/web'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).optional(),
@@ -174,6 +176,8 @@ export interface AppConfig {
   assinaturas: { arquivo: string | undefined; carenciaDias: number };
   /** Painel de administração das assinaturas. Desligado por padrão: com `ativo=false` as rotas /admin/api não existem (404). */
   admin: { ativo: boolean; credenciais: ReadonlyMap<string, string>; totp: ReadonlyMap<string, string>; auditoria: string | undefined };
+  /** Banco próprio de CEPs (Postgres) e endereço do ViaCEP. Sem banco, só o ViaCEP é usado. */
+  cep: { databaseUrl: string | undefined; viacepUrl: string };
   serveWeb: boolean;
   webDistDir: string;
   logLevel: string;
@@ -345,6 +349,14 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
     }
   }
 
+  try {
+    const viacep = new URL(raw.CEP_VIACEP_URL);
+    if (viacep.protocol !== 'https:' && !(viacep.protocol === 'http:' && !isProduction && isReservedTestHost(viacep.hostname))) problemas.push('CEP_VIACEP_URL precisa ser https');
+  } catch {
+    problemas.push('CEP_VIACEP_URL não é uma URL válida');
+  }
+  if (raw.CEP_DATABASE_URL && !/^postgres(ql)?:\/\//.test(raw.CEP_DATABASE_URL)) problemas.push('CEP_DATABASE_URL precisa começar com postgresql://');
+
   if (problemas.length > 0) throw new ConfigError(problemas);
 
   const oficial = rccHost === OFFICIAL_RCC_HOST;
@@ -376,6 +388,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
       : { tipo: 'simulado', rotulo: 'Ambiente de demonstração: o RCC é simulado e os dados são fictícios' },
     assinaturas: { arquivo: raw.ASSINATURAS_ARQUIVO, carenciaDias: raw.ASSINATURAS_CARENCIA_DIAS },
     admin: { ativo: raw.ADMIN_ATIVO, credenciais: adminCreds, totp: adminTotp, auditoria: auditoriaArquivo },
+    cep: { databaseUrl: raw.CEP_DATABASE_URL, viacepUrl: raw.CEP_VIACEP_URL },
     serveWeb: raw.SERVE_WEB || isProduction,
     webDistDir: raw.WEB_DIST_DIR,
     logLevel: raw.LOG_LEVEL ?? (raw.NODE_ENV === 'test' ? 'silent' : isProduction ? 'info' : 'debug'),

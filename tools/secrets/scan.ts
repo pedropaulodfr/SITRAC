@@ -40,7 +40,7 @@ const MIN_VALUE_LENGTH = 6;
 const MAX_HITS_PER_VARIABLE = 25;
 
 /** Nomes que guardam segredo (ou metade de uma credencial), em inglês e em português. */
-const SENSITIVE_NAME = /(PASSWORD|SENHA|SECRET|SEGREDO|TOKEN|KEY|CHAVE|USERNAME|USUARIO)/i;
+const SENSITIVE_NAME = /(PASSWORD|DATABASE|SENHA|SECRET|SEGREDO|TOKEN|KEY|CHAVE|USERNAME|USUARIO)/i;
 const PLACEHOLDER = /^(<[^>]*>|\$\{[^}]*\}|(change|troque|seu|sua|your)[-_ a-z0-9]*|x{3,}|\*{3,}|\.{3})$/i;
 const NAME_VALUE = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/;
 

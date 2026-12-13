@@ -200,7 +200,7 @@ export function CtrListPage() {
                         <th scope="col">CTR</th>
                         <th scope="col">Situação</th>
                         <th scope="col">Resíduo</th>
-                        <th scope="col">Veículo</th>
+                        <th scope="col">Equipamento</th>
                         <th scope="col">Obra e gerador</th>
                       </tr>
                     </thead>

@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import type { ErroApi } from '@shared/contracts';
+import { esquecerUltimoGerador } from '../lib/ultimo-gerador';
 import { api, isApiError, setCsrfToken, setSessionLostHandler, ultimaRespostaEm } from '../api/client';
 
 /**
@@ -65,6 +66,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const encerrarLocal = useCallback(() => {
     eraAutenticado.current = false;
+    esquecerUltimoGerador();
     setCsrfToken(null);
     client.removeQueries({ predicate: (q) => q.queryKey[0] !== 'prefeituras' && q.queryKey[0] !== 'saude' });
     client.setQueryData(['sessao'], { autenticado: false } satisfies SessaoDTO);

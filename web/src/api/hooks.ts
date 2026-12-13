@@ -85,3 +85,14 @@ export function useOperacao(path: string) {
     },
   });
 }
+
+export interface EnderecoDoCep {
+  cep: string;
+  logradouro: string;
+  bairro: string;
+  localidade: string;
+  uf: string;
+}
+
+/** Endereço de um CEP (8 números). Erro 404 = CEP não existe; 503 = consulta fora do ar agora. */
+export const buscarCep = (cep: string, signal?: AbortSignal): Promise<EnderecoDoCep> => api<EnderecoDoCep>(`/api/cep/${cep}`, signal ? { signal } : {});

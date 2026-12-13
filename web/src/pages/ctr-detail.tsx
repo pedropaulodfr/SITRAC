@@ -132,7 +132,7 @@ export function CtrDetailPage() {
             <KvList
               items={[
                 { label: 'Classificação', value: orDash(ctr.classificacao.descricao) },
-                { label: 'Tipo de veículo', value: orDash(ctr.tipoVeiculo.descricao) },
+                { label: 'Tipo de equipamento', value: orDash(ctr.tipoVeiculo.descricao) },
                 { label: 'Placa', value: ctr.placa ? ctr.placa : 'Ainda não informada (a caçamba não foi enviada)', mono: Boolean(ctr.placa) },
                 { label: 'Quem pediu a CTR', value: orDash(ctr.ggTipo) },
               ]}

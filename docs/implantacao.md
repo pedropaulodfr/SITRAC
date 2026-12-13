@@ -96,7 +96,8 @@ O servidor compilado (`dist/server/main.js`) contém só o código do SITRAC e o
 - **Logs:** JSON, uma linha por evento, em `stdout`. Cada requisição tem um `x-request-id`, devolvido ao usuário nos erros internos para o suporte localizar. **Nunca** há cookie, token, senha, corpo nem a query string nos logs.
 - **Reiniciar ou atualizar** desloga todos os usuários (as sessões estão na memória). Avise antes, ou faça em horário de pouco uso.
 - **Encerramento:** o servidor trata `SIGINT` e `SIGTERM` e fecha as conexões em ordem.
-- **Backup:** não há banco nem arquivo de dados. O que precisa ser guardado são as variáveis de ambiente (em especial `SESSION_ENCRYPTION_KEY`) e o código.
+- **Backup:** o SITRAC não guarda dados operacionais: tudo vem do RCC. O único banco é o de CEPs (abaixo), que é só um cache e pode ser recriado. O que precisa ser guardado são as variáveis de ambiente (em especial `SESSION_ENCRYPTION_KEY` e `CEP_DATABASE_URL`) e o código.
+- **Busca de CEP:** ao digitar o CEP do gerador ou da obra, o formulário chama `GET /api/cep/:cep` (exige sessão, 60 por minuto por endereço). O servidor procura primeiro no banco próprio (Postgres, tabela `cep`, variável `CEP_DATABASE_URL`); se não achar, consulta o ViaCEP (`CEP_VIACEP_URL`) e grava a resposta. Se o banco ou o ViaCEP falharem, a pessoa escreve o endereço à mão. Tabela: `cep(cep char(8) PK, logradouro, bairro, localidade, uf, criado_em)`. O banco de produção está num projeto Neon chamado `sitrac` (região São Paulo).
 - **Dependências:** rode `npm audit` periodicamente (na entrega: 0 vulnerabilidades).
 
 ## 7. Antes de abrir para usuários

@@ -60,7 +60,7 @@ test('da escolha da prefeitura à retirada da caçamba', async ({ page }) => {
   // ---- 6. emissão convencional: preencher, conferir, emitir
   const pendentesAntes = await contagemNoMock(CONTA, '00');
   await page.goto('/emitir/convencional');
-  await page.getByLabel('Tipo de veículo').selectOption({ label: 'Caçamba 5m' });
+  await page.getByLabel('Tipo de equipamento').selectOption({ label: 'Caçamba 5m' });
   await page.getByLabel('Tipo de resíduo').selectOption({ index: 1 });
   await page.getByLabel('Volume').fill('4');
   await page.getByLabel('CPF ou CNPJ').fill('529.982.247-25');

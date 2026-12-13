@@ -1,10 +1,11 @@
 import { emitirCtrSchema, LOCAIS_ESTACIONAMENTO, MAX_RESIDUOS_POR_CTR, type EmissaoModo, type OpcaoDTO } from '@shared/contracts';
 import { documentForRcc, formatCep, formatDocument, onlyDigits } from '@shared/validators';
 import { CircleAlert, Plus, Trash2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { get, useFieldArray, useForm, type UseFormReturn } from 'react-hook-form';
 import { Link } from 'react-router';
-import { useReferencias } from '../api/hooks';
+import { buscarCep, useReferencias } from '../api/hooks';
+import { isApiError } from '../api/client';
 import { KvList } from '../components/data';
 import { BackLink, Button, ErrorNotice, Field, LinkButton, Notice, PageHead, SkeletonRows } from '../components/ui';
 import { OperationResult, ReviewScreen, type ReviewGroup } from '../components/write';
@@ -12,6 +13,8 @@ import { oneLineAddress, prettyUnit } from '../lib/format';
 import { useFocusHeadingOnChange } from '../lib/focus';
 import { toNumber, zodFormResolver } from '../lib/forms';
 import { useTitle } from '../lib/title';
+import { escopoDaSessao, guardarUltimoGerador, lerUltimoGerador } from '../lib/ultimo-gerador';
+import { useSession } from '../state/session';
 import { useWriteFlow } from '../lib/write-flow';
 
 /* ------------------------------------------------------------------ formulário */
@@ -74,14 +77,55 @@ const Options = ({ list, empty }: { list: OpcaoDTO[]; empty: string }) => (
 
 type AddressPrefix = 'obra' | 'gerador.endereco';
 
-function AddressFields({ form, prefix }: { form: UseFormReturn<EmitirForm>; prefix: AddressPrefix }) {
-  const { register, formState } = form;
+function AddressFields({ form, prefix, pularBusca }: { form: UseFormReturn<EmitirForm>; prefix: AddressPrefix; pularBusca?: MutableRefObject<string | null> }) {
+  const { register, formState, watch, setValue } = form;
+  const [aviso, setAviso] = useState<{ tipo: 'buscando' | 'nao-achou' | 'fora'; } | null>(null);
+  const cep = watch(`${prefix}.cep` as const);
+  // O CEP que já estava preenchido ao abrir o grupo (ex.: voltar de "mesmo endereço") não dispara busca nem apaga o que a pessoa escreveu.
+  const ultimoCep = useRef(onlyDigits(cep ?? ''));
+  useEffect(() => {
+    const digitos = onlyDigits(cep ?? '');
+    if (digitos.length !== 8) {
+      ultimoCep.current = digitos.length === 0 ? '' : ultimoCep.current;
+      setAviso(null);
+      return;
+    }
+    if (digitos === ultimoCep.current) return;
+    ultimoCep.current = digitos;
+    // CEP posto pelo botão "último gerador": o endereço salvo já está completo (e pode ter sido corrigido à mão), não se busca de novo.
+    if (pularBusca?.current === digitos) return;
+    const controle = new AbortController();
+    setAviso({ tipo: 'buscando' });
+    buscarCep(digitos, controle.signal).then(
+      (e) => {
+        setAviso(null);
+        // Preenche só o que o CEP trouxe; a pessoa continua livre para editar tudo. CEP de cidade pequena vem sem rua nem bairro: o que ela digitou fica.
+        const opcoes = { shouldDirty: true, shouldValidate: formState.isSubmitted };
+        if (e.logradouro) setValue(`${prefix}.rua` as const, e.logradouro, opcoes);
+        if (e.bairro) setValue(`${prefix}.bairro` as const, e.bairro, opcoes);
+        if (e.localidade) setValue(`${prefix}.cidade` as const, e.localidade, opcoes);
+      },
+      (erro: unknown) => {
+        if (controle.signal.aborted) return;
+        setAviso({ tipo: isApiError(erro) && erro.status === 404 ? 'nao-achou' : 'fora' });
+      },
+    );
+    return () => controle.abort();
+  }, [cep, prefix, setValue, formState.isSubmitted]);
+  const dicaCep =
+    aviso?.tipo === 'buscando'
+      ? 'Buscando o endereço…'
+      : aviso?.tipo === 'nao-achou'
+        ? 'Não achamos esse CEP. Confira os números ou escreva o endereço abaixo.'
+        : aviso?.tipo === 'fora'
+          ? 'Não deu para buscar o endereço agora. Escreva abaixo.'
+          : 'O endereço é preenchido sozinho. Você pode corrigir os campos.';
   const erro = (campo: keyof AddressForm): string | undefined => (get(formState.errors, `${prefix}.${campo}`) as { message?: string } | undefined)?.message;
   const nome = (campo: keyof AddressForm) => `${prefix}.${campo}` as const;
   return (
     <div className="stack">
       <div className="grid-2">
-        <Field label="CEP" error={erro('cep')}>
+        <Field label="CEP" hint={dicaCep} error={erro('cep')}>
           {(c) => (
             <input
               {...c}
@@ -107,7 +151,7 @@ function AddressFields({ form, prefix }: { form: UseFormReturn<EmitirForm>; pref
         <Field label="Número" hint="Se não tiver, escreva S/N." error={erro('numero')}>
           {(c) => <input {...c} className="input" autoComplete="off" {...register(nome('numero'))} />}
         </Field>
-        <Field label="Complemento" optional error={erro('complemento')}>
+        <Field label="Complemento" optional hint="Apartamento, bloco, sala…" error={erro('complemento')}>
           {(c) => <input {...c} className="input" autoComplete="off" {...register(nome('complemento'))} />}
         </Field>
         <Field label="Bairro" error={erro('bairro')}>
@@ -126,6 +170,10 @@ function EmitirFormulario({ modo }: { modo: EmissaoModo }) {
   useTitle(meta.title);
   const refs = useReferencias();
   const [mesmoEndereco, setMesmoEndereco] = useState(false);
+  const { sessao } = useSession();
+  const escopo = escopoDaSessao(sessao?.prefeitura?.codigo, sessao?.usuario);
+  const [ultimoGerador, setUltimoGerador] = useState(() => lerUltimoGerador(escopo));
+  const pularBuscaGerador = useRef<string | null>(null);
 
   const defaults: EmitirForm = {
     tipoVeiculo: '',
@@ -169,6 +217,19 @@ function EmitirFormulario({ modo }: { modo: EmissaoModo }) {
 
   const escolhidas = watch('residuos').map((r) => r.classe);
 
+  // Emitida (o RCC confirmou, com número de CTR): guarda o gerador neste navegador para a próxima vez.
+  const numeroEmitido = flow.step === 'done' ? flow.result?.numeroCtr : undefined;
+  useEffect(() => {
+    if (numeroEmitido) guardarUltimoGerador(escopo, form.getValues('gerador'));
+  }, [numeroEmitido, escopo, form]);
+
+  function usarUltimoGerador() {
+    if (!ultimoGerador) return;
+    pularBuscaGerador.current = onlyDigits(ultimoGerador.endereco.cep);
+    const opcoes = { shouldDirty: true, shouldValidate: formState.isSubmitted };
+    setValue('gerador', { ...ultimoGerador, documento: formatDocument(ultimoGerador.documento) }, opcoes);
+  }
+
   if (flow.step === 'done' && flow.result) {
     const numero = flow.result.numeroCtr;
     return (
@@ -188,6 +249,7 @@ function EmitirFormulario({ modo }: { modo: EmissaoModo }) {
               onClick={() => {
                 flow.restart();
                 form.reset(defaults);
+                setUltimoGerador(lerUltimoGerador(escopo));
                 setMesmoEndereco(false);
               }}
             >
@@ -204,9 +266,9 @@ function EmitirFormulario({ modo }: { modo: EmissaoModo }) {
     const nomeDe = (list: OpcaoDTO[], codigo: string) => list.find((o) => o.codigo === codigo)?.descricao ?? codigo;
     const groups: ReviewGroup[] = [
       {
-        title: 'Veículo e resíduo',
+        title: 'Equipamento e resíduo',
         items: [
-          { label: 'Tipo de veículo', value: nomeDe(lista.tiposVeiculo, v.tipoVeiculo) },
+          { label: 'Tipo de equipamento', value: nomeDe(lista.tiposVeiculo, v.tipoVeiculo) },
           { label: 'Classificação', value: nomeDe(lista.classificacoes, v.classificacao) },
           {
             label: v.residuos.length > 1 ? 'Resíduos' : 'Resíduo',
@@ -276,12 +338,12 @@ function EmitirFormulario({ modo }: { modo: EmissaoModo }) {
           ) : null}
 
           <fieldset className="surface fieldset">
-            <legend className="fieldset__title">Veículo e resíduo</legend>
+            <legend className="fieldset__title">Equipamento e resíduo</legend>
             <div className="grid-2">
-              <Field label="Tipo de veículo" error={erro('tipoVeiculo')}>
+              <Field label="Tipo de equipamento" error={erro('tipoVeiculo')}>
                 {(c) => (
                   <select {...c} className="select" {...register('tipoVeiculo')}>
-                    <Options list={lista.tiposVeiculo} empty="Escolha o tipo de veículo" />
+                    <Options list={lista.tiposVeiculo} empty="Escolha o tipo de equipamento" />
                   </select>
                 )}
               </Field>
@@ -399,6 +461,14 @@ function EmitirFormulario({ modo }: { modo: EmissaoModo }) {
 
           <fieldset className="surface fieldset">
             <legend className="fieldset__title">Gerador do resíduo</legend>
+            {ultimoGerador ? (
+              <div>
+                <Button variant="secondary" size="sm" onClick={usarUltimoGerador}>
+                  Usar os dados do último gerador
+                </Button>
+                <p className="field__hint">{ultimoGerador.nome || formatDocument(ultimoGerador.documento)}, da última CTR emitida neste aparelho.</p>
+              </div>
+            ) : null}
             <div className="grid-2">
               <Field label="CPF ou CNPJ" error={erro('gerador.documento')}>
                 {(c) => (
@@ -422,7 +492,7 @@ function EmitirFormulario({ modo }: { modo: EmissaoModo }) {
                 {(c) => <input {...c} className="input" type="email" autoComplete="off" {...register('gerador.email')} />}
               </Field>
             </div>
-            <AddressFields form={form} prefix="gerador.endereco" />
+            <AddressFields form={form} prefix="gerador.endereco" pularBusca={pularBuscaGerador} />
           </fieldset>
 
           <fieldset className="surface fieldset">

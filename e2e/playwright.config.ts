@@ -57,6 +57,7 @@ export default defineConfig({
         PUBLIC_ORIGIN: `http://localhost:${APP_PORT}`,
         RCC_ENDPOINT: `http://localhost:${MOCK_PORT}/WSColetas.asmx`,
         RCC_FICHA_ALLOWED_HOSTS: 'localhost',
+        CEP_VIACEP_URL: `http://localhost:${MOCK_PORT}/ws`,
         SERVE_WEB: 'true',
         WEB_DIST_DIR: 'dist/web',
         LOG_LEVEL: 'warn',

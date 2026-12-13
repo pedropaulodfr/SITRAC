@@ -4,6 +4,7 @@ import type { LoginThrottle } from './auth/login-throttle';
 import type { Assinaturas } from './assinaturas/assinaturas';
 import type { SessionRecord, SessionStore } from './auth/session-store';
 import type { TtlCache } from './cache/ttl-cache';
+import type { CepService } from './cep/cep';
 import type { AppConfig } from './config/env';
 import { appError } from './http/errors';
 import type { RccAuth, RccClient } from './rcc/client';
@@ -21,6 +22,7 @@ export interface AppContext {
   idempotency: Idempotency;
   guard: Guard;
   assinaturas: Assinaturas;
+  cep: CepService;
   /** HMAC com a chave do servidor (chaves de limite de tentativas). */
   hmac: (...parts: string[]) => string;
   tenantOf: (cityCode: string, username: string) => string;

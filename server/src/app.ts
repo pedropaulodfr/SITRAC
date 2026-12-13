@@ -15,11 +15,13 @@ import { Guard } from './auth/guard';
 import { LoginThrottle } from './auth/login-throttle';
 import { deriveKey, hmac, SecretBox, tenantId } from './auth/crypto';
 import { SessionStore } from './auth/session-store';
+import { CepService, PgCepStore, type CepStore } from './cep/cep';
 import { TtlCache } from './cache/ttl-cache';
 import type { AppConfig, TrustProxy } from './config/env';
 import type { AppContext } from './context';
 import { appError, traduzirErro } from './http/errors';
 import { adminRoutes } from './admin/rotas';
+import { cepRoutes } from './routes/cep';
 import { consultasRoutes } from './routes/consultas';
 import { operacoesRoutes } from './routes/operacoes';
 import { sessaoRoutes } from './routes/sessao';
@@ -39,6 +41,9 @@ export interface BuildOptions {
   now?: () => number;
   /** Destino dos logs (testes capturam para provar que nada sensível é registrado). */
   logStream?: NodeJS.WritableStream;
+  /** Banco de CEPs e `fetch` do ViaCEP (testes injetam os seus; sem eles, valem a configuração e o `fetch` do Node). */
+  cepStore?: CepStore | null;
+  cepFetch?: typeof fetch;
 }
 
 /** Opções de log do Fastify: sem cookies, sem tokens, sem corpo e sem query string (que pode ter nome ou CPF). */
@@ -115,8 +120,16 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
     now,
     log: (m) => app.log.info(m),
   });
+  const cep = new CepService({
+    store: options.cepStore !== undefined ? options.cepStore : config.cep.databaseUrl ? new PgCepStore(config.cep.databaseUrl) : null,
+    viacepBase: config.cep.viacepUrl,
+    ...(options.cepFetch ? { fetchImpl: options.cepFetch } : {}),
+    now,
+    log: (nivel, campos, msg) => app.log[nivel](campos, msg),
+  });
   const context: AppContext = {
     config,
+    cep,
     rcc,
     sessions,
     cache,
@@ -180,6 +193,7 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
 
   sessaoRoutes(app, context);
   consultasRoutes(app, context);
+  cepRoutes(app, context);
   operacoesRoutes(app, context);
   if (config.admin.ativo) adminRoutes(app, context);
 
@@ -213,7 +227,10 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
   }
 
   sessions.startSweeper();
-  app.addHook('onClose', async () => sessions.stopSweeper());
+  app.addHook('onClose', async () => {
+    sessions.stopSweeper();
+    await cep.close().catch(() => undefined);
+  });
 
   return { app, context };
 }

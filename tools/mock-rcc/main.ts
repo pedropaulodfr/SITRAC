@@ -59,6 +59,14 @@ const server = http.createServer(async (request, response) => {
       response.end(html('Ficha de impressão (MOCK)', `<h1>Ficha da CTR ${numero || '—'}</h1><p>Aqui apareceria a ficha de impressão oficial do RCC.</p>`));
       return;
     }
+    // Faz as vezes do ViaCEP (CEP_VIACEP_URL=http://localhost:PORTA/ws): só o CEP 20040-020 existe; os demais respondem {erro:true}.
+    const viacep = request.method === 'GET' ? /^\/ws\/(\d{8})\/json\/?$/.exec(url.pathname) : null;
+    if (viacep) {
+      const achou = viacep[1] === '20040020';
+      response.writeHead(200, { 'Content-Type': 'application/json' });
+      response.end(JSON.stringify(achou ? { cep: '20040-020', logradouro: 'Rua Modelo', bairro: 'Centro Modelo', localidade: 'Cidade Modelo', uf: 'RJ' } : { erro: 'true' }));
+      return;
+    }
     if (url.pathname === '/__mock/inject' && request.method === 'POST') {
       mock.inject(JSON.parse(await readBody(request)) as Injection);
       response.writeHead(204).end();

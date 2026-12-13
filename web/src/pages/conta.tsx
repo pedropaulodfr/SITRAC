@@ -67,7 +67,7 @@ export function ContaPage() {
           <div className="stack">
             <KvList
               items={[
-                { label: 'Tipos de veículo', value: String(refs.data.tiposVeiculo.length) },
+                { label: 'Tipos de equipamento', value: String(refs.data.tiposVeiculo.length) },
                 { label: 'Tipos de resíduo', value: String(refs.data.classes.length) },
                 { label: 'Destinos finais', value: String(refs.data.destinacoes.length) },
                 { label: 'Lidas do RCC em', value: formatDateTime(refs.data.obtidoEm) },

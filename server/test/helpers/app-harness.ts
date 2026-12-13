@@ -5,6 +5,7 @@ import { MockRcc } from '../../../tools/mock-rcc/core';
 import { mockFetch } from '../../../tools/mock-rcc/fetch-adapter';
 import { buildApp } from '../../src/app';
 import { loadConfig } from '../../src/config/env';
+import type { CepStore } from '../../src/cep/cep';
 import type { AppContext } from '../../src/context';
 
 export const ORIGIN = 'http://localhost:5173';
@@ -35,7 +36,14 @@ export interface Sessao {
 /** Embrulha o `fetch` do mock (ex.: para reescrever o texto de uma resposta, como um RCC que mudasse de redação). */
 export type WrapFetch = (base: typeof fetch) => typeof fetch;
 
-export async function makeHarness(env: Record<string, string> = {}, wrapFetch?: WrapFetch): Promise<Harness> {
+/** Os testes nunca chamam o ViaCEP de verdade nem um banco: sem estes dois, a consulta de CEP falha na hora. */
+export interface CepExtras {
+  cepStore?: CepStore | null;
+  cepFetch?: typeof fetch;
+}
+const SEM_REDE: typeof fetch = () => Promise.reject(new Error('sem rede nos testes'));
+
+export async function makeHarness(env: Record<string, string> = {}, wrapFetch?: WrapFetch, cepExtras: CepExtras = {}): Promise<Harness> {
   const mock = new MockRcc();
   const logs: string[] = [];
   const clock = { now: Date.UTC(2026, 11, 12, 15, 0, 0) };
@@ -52,7 +60,7 @@ export async function makeHarness(env: Record<string, string> = {}, wrapFetch?: 
       done();
     },
   });
-  const { app, context } = await buildApp({ config, fetchImpl: wrapFetch ? wrapFetch(mockFetch(mock)) : mockFetch(mock), now: () => clock.now, logStream });
+  const { app, context } = await buildApp({ config, fetchImpl: wrapFetch ? wrapFetch(mockFetch(mock)) : mockFetch(mock), now: () => clock.now, logStream, cepStore: cepExtras.cepStore ?? null, cepFetch: cepExtras.cepFetch ?? SEM_REDE });
   await app.ready();
 
   const sessao = (cookie: string, csrf: string): Sessao => ({
