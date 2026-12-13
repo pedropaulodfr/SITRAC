@@ -149,7 +149,7 @@ redeploy do portal usa (`SpaceAppsPage\deploy\j4core\watchdog.sh` e `config.yml`
 ### Login por usuário (assinaturas ligadas)
 
 Com `ASSINATURAS_ARQUIVO` definido, a tela inicial é só usuário e senha: o servidor descobre a prefeitura pela lista de clientes e confere a senha no RCC.
-Se o mesmo login estiver em mais de uma prefeitura, a senha é conferida em cada uma e só então a pessoa escolhe entre as que valeram (nenhuma sessão é criada antes da escolha).
+Se o mesmo login estiver em mais de uma prefeitura, a pessoa escolhe entre todas as vinculadas, desde que a senha tenha valido em ao menos uma (nenhuma sessão é criada antes da escolha; o RCC confere a senha de novo na prefeitura escolhida).
 Usuário fora da lista e senha errada recebem a mesma resposta. Sem a lista (desenvolvimento e testes) a escolha da prefeitura continua sendo o primeiro passo.
 No painel `/admin`, o cadastro de cliente escolhe a prefeitura numa lista lida do RCC (`ListaPrefeituras`); um código fora dessa lista é recusado.
 A sessão que termina (inatividade, fim do prazo, servidor reiniciado, acesso suspenso) tira a pessoa da tela sozinha: o navegador confere ao voltar para a aba e quando o tempo vence, sem precisar clicar.

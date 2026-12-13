@@ -79,7 +79,7 @@ describe('login sem prefeitura (assinaturas ligadas)', () => {
     expect(errada.cookies.length).toBe(0);
   });
 
-  it('o mesmo login em duas prefeituras: nenhuma sessão ainda, a lista só traz as prefeituras onde a senha vale', async () => {
+  it('o mesmo login em duas prefeituras: nenhuma sessão ainda, a lista traz as prefeituras do login', async () => {
     await subir();
     const res = await entrar({ username: 'dupla', password: 'demo1234' });
     expect(res.statusCode).toBe(200);
@@ -88,6 +88,22 @@ describe('login sem prefeitura (assinaturas ligadas)', () => {
     expect(corpo.escolherPrefeitura?.map((p) => p.codigo).sort()).toEqual(['01', '02']);
     expect(res.cookies.length).toBe(0);
     expect(corpo.csrfToken).toBeUndefined();
+  });
+
+  it('o login está em duas prefeituras mas o RCC só aceita a senha numa: a escolha aparece com as duas', async () => {
+    await subir();
+    const contas = (h!.mock as unknown as { accounts: { cityCode: string; username: string; password: string }[] }).accounts;
+    const sul = contas.find((c) => c.cityCode === '02' && c.username === 'dupla');
+    if (sul) sul.password = 'outra-senha-9';
+    h!.mock.reset();
+    const res = await entrar({ username: 'dupla', password: 'demo1234' });
+    const corpo = res.json() as SessaoDTO;
+    expect(corpo.autenticado).toBe(false);
+    expect(corpo.escolherPrefeitura?.map((p) => p.codigo).sort()).toEqual(['01', '02']);
+    expect(res.cookies.length).toBe(0);
+    // escolhendo a prefeitura onde a senha não vale, o RCC recusa
+    expect((await entrar({ cityCode: '02', username: 'dupla', password: 'demo1234' })).statusCode).toBe(401);
+    expect((await entrar({ cityCode: '01', username: 'dupla', password: 'demo1234' })).statusCode).toBe(200);
   });
 
   it('com a prefeitura escolhida o login conclui', async () => {

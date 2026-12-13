@@ -83,13 +83,14 @@ export function sessaoRoutes(app: FastifyInstance, context: AppContext): void {
           orientacao: 'Confira o usuário e a senha: são os mesmos do RCC. Se estiverem certos, a sua empresa pode ainda não ter acesso ao SITRAC; fale com sitracgestao@gmail.com.',
         });
       }
-      if (aprovadas.length > 1) {
-        // A senha já foi provada nestas prefeituras: só elas são oferecidas. A escolha chega num segundo envio, com `cityCode`.
+      if (candidatas.length > 1) {
+        // O login consta em mais de uma prefeitura e a senha valeu em pelo menos uma (a pessoa provou quem é): todas as vinculadas
+        // são oferecidas, mesmo que o RCC tenha recusado ou não tenha respondido numa delas; a escolha chega num segundo envio, com `cityCode`.
         throttle.registerSuccess(ip, conta);
         const nomes = new Map((await listarPrefeituras(context).catch(() => ({ itens: [] }))).itens.map((p) => [p.codigo, p.nome]));
         return {
           autenticado: false,
-          escolherPrefeitura: aprovadas.map((codigo) => ({ codigo, nome: nomes.get(codigo) ?? `Prefeitura ${codigo}` })),
+          escolherPrefeitura: candidatas.map((codigo) => ({ codigo, nome: nomes.get(codigo) ?? `Prefeitura ${codigo}` })),
         };
       }
       cityCode = aprovadas[0] as string;
