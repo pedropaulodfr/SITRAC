@@ -38,6 +38,11 @@ export const sessaoExpirada = (): AppError =>
     orientacao: 'Escolha a prefeitura e entre com o mesmo usuário e senha do RCC.',
   });
 
+export const acessoSuspenso = (): AppError =>
+  appError(403, 'assinatura', 'Acesso ao SITRAC suspenso', 'A assinatura da sua empresa está suspensa ou não foi encontrada.', {
+    orientacao: 'Fale com o SITRAC pelo e-mail sitracgestao@gmail.com para regularizar. Seus dados no RCC não foram alterados.',
+  });
+
 const limitar = (texto: string, max = 400): string => (texto.length > max ? `${texto.slice(0, max - 1)}…` : texto);
 
 /** Mensagem do RCC para exibir (já vem em português). Vazia vira `null`. */

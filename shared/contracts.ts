@@ -195,6 +195,10 @@ export interface SessaoDTO {
   expiraEm?: string;
   inatividadeMinutos?: number;
   recursos?: { excluiCtr: boolean };
+  /** Pendência na assinatura (a pessoa ainda entra, mas vê um aviso). */
+  assinatura?: { situacao: 'aviso'; mensagem: string; vencimento?: string };
+  /** Preenchido quando uma sessão foi encerrada porque o acesso do cliente foi suspenso. */
+  bloqueio?: ErroApi;
 }
 
 export interface OpcaoDTO {
@@ -353,6 +357,7 @@ export type ErroTipo =
   | 'protocolo'
   | 'limite'
   | 'desativado'
+  | 'assinatura'
   | 'duplicado'
   | 'interno';
 

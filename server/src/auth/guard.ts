@@ -9,7 +9,8 @@
  */
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { AppConfig } from '../config/env';
-import { appError, sessaoExpirada } from '../http/errors';
+import { acessoSuspenso, appError, sessaoExpirada } from '../http/errors';
+import type { Assinaturas } from '../assinaturas/assinaturas';
 import type { RccAuth } from '../rcc/client';
 import { safeEqual } from './crypto';
 import type { SessionRecord, SessionStore } from './session-store';
@@ -20,7 +21,15 @@ export class Guard {
   constructor(
     private readonly config: AppConfig,
     private readonly sessions: SessionStore,
+    private readonly assinaturas?: Assinaturas,
   ) {}
+
+  /** Aviso/bloqueio de assinatura desta sessão. Se foi suspensa, a sessão é encerrada na hora. */
+  assinaturaDe(session: SessionRecord) {
+    const v = this.assinaturas?.consultar(session.cityCode, session.username);
+    if (v && !v.liberado) this.sessions.destroy(session.id);
+    return v;
+  }
 
   /** Sessão válida do cookie (renova a inatividade) ou `undefined`. */
   sessionFrom(request: FastifyRequest): SessionRecord | undefined {
@@ -31,6 +40,7 @@ export class Guard {
   requireSession(request: FastifyRequest): SessionRecord {
     const session = this.sessionFrom(request);
     if (!session) throw sessaoExpirada();
+    if (this.assinaturaDe(session)?.liberado === false) throw acessoSuspenso();
     if (!SAFE_METHODS.has(request.method)) {
       this.checkOrigin(request);
       const token = request.headers['x-csrf-token'];

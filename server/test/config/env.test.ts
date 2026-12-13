@@ -155,3 +155,15 @@ describe('loadConfig: produção', () => {
     }
   });
 });
+
+describe('ASSINATURAS_ARQUIVO', () => {
+  const base = { NODE_ENV: 'test', PUBLIC_ORIGIN: 'http://localhost:3001' };
+  it('recusa o arquivo dentro da pasta servida ao navegador', () => {
+    expect(() => loadConfig({ ...base, ASSINATURAS_ARQUIVO: 'dist/web/assinaturas.json' })).toThrow(/entrega ao navegador/);
+    expect(() => loadConfig({ ...base, ASSINATURAS_ARQUIVO: './web/public/a.json' })).toThrow(/entrega ao navegador/);
+    expect(() => loadConfig({ ...base, WEB_DIST_DIR: 'publico', ASSINATURAS_ARQUIVO: 'publico/x/a.json' })).toThrow(/entrega ao navegador/);
+  });
+  it('aceita o arquivo fora dessas pastas', () => {
+    expect(loadConfig({ ...base, ASSINATURAS_ARQUIVO: 'dados/assinaturas.json' }).assinaturas.arquivo).toBe('dados/assinaturas.json');
+  });
+});

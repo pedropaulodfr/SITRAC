@@ -24,6 +24,8 @@ os problemas de uma vez (sem imprimir valores secretos).
 | `SESSION_MAX_HOURS` | `8` | — | Duração máxima da sessão, mesmo com uso (1–72). |
 | `TRUST_PROXY` | vazio (= sem proxy) | **Sim, atrás de proxy** | Ver a seção 2. **`true` é recusado** de propósito. |
 | `LOG_LEVEL` | `silent` em teste, `info` em produção, `debug` no resto | — | `fatal`, `error`, `warn`, `info`, `debug`, `trace` ou `silent`. Os logs nunca levam cookie, token, senha, corpo nem a query string. |
+| `ASSINATURAS_ARQUIVO` | vazio (= controle desligado, todos entram) | **Recomendada em produção** | Caminho do arquivo JSON com a lista de clientes liberados. Com ele, quem não está na lista ou está suspenso não entra. Ver [`assinaturas.md`](assinaturas.md). Mantenha o arquivo fora do repositório e em disco persistente. |
+| `ASSINATURAS_CARENCIA_DIAS` | `5` | — | Dias de aviso depois do `vencimento` de um cliente antes do bloqueio automático (0–90). |
 | `SERVE_WEB` | `false` (sempre ligado em produção) | — | O servidor entrega a interface compilada. Só funciona se `WEB_DIST_DIR/index.html` existir (`npm run build`). |
 | `WEB_DIST_DIR` | `dist/web` | — | Pasta da interface compilada. |
 

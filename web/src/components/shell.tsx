@@ -1,4 +1,4 @@
-import { Building2, FilePlus2, FlaskConical, HardHat, LayoutDashboard, ListChecks, LogOut, Settings, Truck } from 'lucide-react';
+import { Building2, FilePlus2, FlaskConical, HardHat, LayoutDashboard, ListChecks, LogOut, Settings, TriangleAlert, Truck } from 'lucide-react';
 import { Suspense, useEffect, type ReactNode } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router';
 import { useSaude } from '../api/hooks';
@@ -75,7 +75,9 @@ export function AppShell() {
         ? { aviso: 'saiu' }
         : motivo === 'saiu-sem-confirmar'
           ? { aviso: 'saiu-sem-confirmar', ...(minutos ? { minutos } : {}) }
-          : { ...(motivo === 'expirada' ? { aviso: 'sessao-expirada' } : {}), from: location.pathname + location.search };
+          : sessao?.bloqueio
+            ? { aviso: 'assinatura' }
+            : { ...(motivo === 'expirada' ? { aviso: 'sessao-expirada' } : {}), from: location.pathname + location.search };
     return <Navigate to="/" replace state={state} />;
   }
 
@@ -83,6 +85,12 @@ export function AppShell() {
     <div className="app">
       <div>
         <SimulatedBanner />
+        {sessao?.assinatura ? (
+          <div className="billing-banner" role="status">
+            <TriangleAlert size={18} aria-hidden="true" />
+            <span>{sessao.assinatura.mensagem} Fale com sitracgestao@gmail.com.</span>
+          </div>
+        ) : null}
         <a className="skip-link" href="#conteudo">
           Ir para o conteúdo
         </a>

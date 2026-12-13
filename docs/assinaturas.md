@@ -1,0 +1,50 @@
+# Assinaturas: bloquear só quem não pagou
+
+O SITRAC não tem cadastro de usuários (o login é o do RCC). Para poder suspender **uma empresa sem afetar as outras**, o servidor lê uma
+**lista de clientes** (um arquivo JSON, só dados comerciais, nunca CTRs). Decisão: [ADR 0008](adr/0008-lista-de-assinaturas.md).
+
+## Regras
+
+| Situação do cliente | O que acontece |
+|---|---|
+| Fora da lista | não entra ("sem contrato") |
+| `suspensa` | não entra; quem já estava logado é derrubado no pedido seguinte |
+| `aviso` | entra, vendo uma faixa vermelha de pendência |
+| `ativa` | entra. Se tem `vencimento` e ele passou: faixa de aviso por `ASSINATURAS_CARENCIA_DIAS` dias (padrão 5) e depois bloqueio automático |
+
+A conferência acontece **depois** de o RCC aceitar o login, para que ninguém descubra quais empresas são clientes. O servidor relê o arquivo
+a cada poucos segundos: mudar a lista **não exige reiniciar**. Se o arquivo quebrar depois de o servidor subir, vale a última lista boa; se estiver
+quebrado ou ausente **na partida**, o servidor não sobe (melhor do que liberar ou bloquear todo mundo por engano).
+
+## Passo a passo
+
+1. Defina `ASSINATURAS_ARQUIVO` (ex.: `/dados/assinaturas.json`, em disco persistente). **Cadastre antes todos os clientes atuais**, senão serão bloqueados.
+2. Gerencie pelo comando (cada empresa pode ter vários usuários do RCC):
+
+```powershell
+npm run assinaturas -- adicionar --empresa "Transportadora X" --prefeitura 01 --usuario joao,maria --vencimento 2026-12-31
+npm run assinaturas -- listar
+npm run assinaturas -- avisar 01 joao        # pendência: entra com faixa de aviso
+npm run assinaturas -- suspender 01 joao     # bloqueia a empresa inteira
+npm run assinaturas -- reativar 01 joao      # pagou: volta ao normal
+npm run assinaturas -- vencimento 01 joao 2027-01-31
+npm run assinaturas -- remover 01 joao
+```
+
+Os comandos agem sobre a **empresa** (todos os usuários dela). Use `--arquivo caminho.json` se não quiser a variável de ambiente.
+
+## Limites
+
+- Bloqueia o acesso **ao SITRAC**. A empresa continua podendo usar o RCC diretamente.
+- O arquivo fica no servidor: com mais de uma instância ele precisa estar num disco compartilhado (hoje só há uma instância, ver `docs/seguranca.md`).
+- A cobrança em si ainda é manual. Próximo passo possível: um provedor de pagamento (Pix/boleto recorrente) mudando a situação por webhook.
+
+## Proteção do arquivo
+
+O arquivo traz nomes de empresas, usuários do RCC e quem está em atraso: trate como dado sensível.
+
+- O servidor **não sobe** se `ASSINATURAS_ARQUIVO` estiver dentro da pasta da interface (`WEB_DIST_DIR`, `web/`), de onde poderia ser baixado pelo navegador.
+- O `.gitignore` ignora `assinaturas*.json` e `*.assinaturas.json`. Use um desses nomes ou guarde o arquivo fora do repositório.
+- O comando `npm run assinaturas` grava com permissão `600` (só o dono). No Linux, o servidor registra um aviso no log se o arquivo estiver legível ou gravável por outros usuários (`chmod 600 arquivo`).
+- Guarde-o em disco persistente, fora da pasta do código, e dê escrita só a quem administra a lista.
+- Faça backup cifrado. Não coloque telefone, CNPJ ou outro dado sensível no campo `observacao`.

@@ -68,6 +68,11 @@ export function PrefeituraPage() {
             Por segurança, o acesso vale por algumas horas e termina depois de um tempo parado. Escolha a prefeitura e entre de novo.
           </Notice>
         ) : null}
+        {aviso === 'assinatura' ? (
+          <Notice kind="warn" title="Acesso ao SITRAC suspenso">
+            A assinatura da sua empresa está suspensa ou não foi encontrada. Fale com o SITRAC pelo e-mail sitracgestao@gmail.com para regularizar. Seus dados no RCC não foram alterados.
+          </Notice>
+        ) : null}
         {aviso === 'saiu' ? (
           <Notice kind="success" title="Você saiu do SITRAC">
             Sua senha foi apagada da sessão.

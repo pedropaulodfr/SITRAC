@@ -32,3 +32,7 @@ Thumbs.db
 *.tgz
 *.zip
 docs/referencia/*.docx
+
+# Lista de clientes do SITRAC (dados comerciais, sem CTRs)
+assinaturas*.json
+*.assinaturas.json

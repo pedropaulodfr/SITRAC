@@ -342,3 +342,17 @@
   color: var(--ink-3);
   font-size: var(--fs-xs);
 }
+
+/* aviso de pendência na assinatura */
+.billing-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-4);
+  background: #7a1f12;
+  color: #fff;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-align: center;
+}

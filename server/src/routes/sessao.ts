@@ -1,7 +1,8 @@
 import { loginSchema, type PrefeiturasResposta, type SaudeResposta, type SessaoDTO } from '@shared/contracts';
 import type { FastifyInstance } from 'fastify';
 import type { AppContext } from '../context';
-import { appError } from '../http/errors';
+import { acessoSuspenso, appError } from '../http/errors';
+import type { SessionRecord } from '../auth/session-store';
 import { isRccError } from '../rcc/errors';
 
 const LOGIN_RATE = { max: 30, timeWindow: '15 minutes' };
@@ -10,6 +11,19 @@ export function sessaoRoutes(app: FastifyInstance, context: AppContext): void {
   const { config, rcc, sessions, data, guard, throttle } = context;
 
   /** Pública: diz se o servidor está ligado ao RCC oficial ou a uma simulação. Não consulta o RCC. */
+  const dto = (session: SessionRecord, assinatura?: ReturnType<typeof guard.assinaturaDe>): SessaoDTO => ({
+    autenticado: true,
+    csrfToken: session.csrf,
+    prefeitura: { codigo: session.cityCode, nome: session.cityName ?? `Prefeitura ${session.cityCode}` },
+    usuario: session.username,
+    expiraEm: new Date(session.expiresAt).toISOString(),
+    inatividadeMinutos: Math.round(config.sessionIdleMs / 60_000),
+    recursos: { excluiCtr: config.rcc.allowExcluiCtr },
+    ...(assinatura?.liberado && assinatura.situacao === 'aviso'
+      ? { assinatura: { situacao: 'aviso' as const, mensagem: assinatura.mensagem, ...(assinatura.vencimento ? { vencimento: assinatura.vencimento } : {}) } }
+      : {}),
+  });
+
   app.get('/api/saude', async (): Promise<SaudeResposta> => ({ ok: true, versao: context.versao, ambiente: config.ambiente }));
 
   /** Primeira tela: as prefeituras vêm do RCC (ListaPrefeituras), nunca de uma lista fixa. */
@@ -21,18 +35,15 @@ export function sessaoRoutes(app: FastifyInstance, context: AppContext): void {
     return { itens, obtidoEm: new Date(lista.obtidoEm).toISOString(), desatualizada: lista.stale };
   });
 
-  app.get('/api/sessao', async (request): Promise<SessaoDTO> => {
+  app.get('/api/sessao', async (request, reply): Promise<SessaoDTO> => {
     const session = guard.sessionFrom(request);
     if (!session) return { autenticado: false };
-    return {
-      autenticado: true,
-      csrfToken: session.csrf,
-      prefeitura: { codigo: session.cityCode, nome: session.cityName ?? `Prefeitura ${session.cityCode}` },
-      usuario: session.username,
-      expiraEm: new Date(session.expiresAt).toISOString(),
-      inatividadeMinutos: Math.round(config.sessionIdleMs / 60_000),
-      recursos: { excluiCtr: config.rcc.allowExcluiCtr },
-    };
+    const assinatura = guard.assinaturaDe(session);
+    if (assinatura && !assinatura.liberado) {
+      guard.clearCookie(reply);
+      return { autenticado: false, bloqueio: acessoSuspenso().erro };
+    }
+    return dto(session, assinatura);
   });
 
   app.post('/api/sessao/entrar', { config: { rateLimit: LOGIN_RATE } }, async (request, reply): Promise<SessaoDTO> => {
@@ -59,6 +70,10 @@ export function sessaoRoutes(app: FastifyInstance, context: AppContext): void {
     }
     throttle.registerSuccess(ip, conta);
 
+    // Só depois de provar que o login é do RCC: assim ninguém descobre, sem senha, quais empresas são clientes.
+    const assinatura = context.assinaturas.consultar(input.cityCode, username);
+    if (!assinatura.liberado) throw acessoSuspenso();
+
     // Sessão nova a cada login (nunca reaproveita um id antigo); a antiga, se houver, é encerrada.
     guard.destroy(guard.sessionFrom(request), reply);
 
@@ -74,15 +89,7 @@ export function sessaoRoutes(app: FastifyInstance, context: AppContext): void {
     // Quem acabou de entrar vê o RCC de agora: o que estava guardado como "operacional" desta empresa é descartado.
     data.invalidarOperacional(session.tenant);
 
-    return {
-      autenticado: true,
-      csrfToken: session.csrf,
-      prefeitura: { codigo: session.cityCode, nome: session.cityName ?? `Prefeitura ${session.cityCode}` },
-      usuario: session.username,
-      expiraEm: new Date(session.expiresAt).toISOString(),
-      inatividadeMinutos: Math.round(config.sessionIdleMs / 60_000),
-      recursos: { excluiCtr: config.rcc.allowExcluiCtr },
-    };
+    return dto(session, assinatura);
   });
 
   app.post('/api/sessao/sair', async (request, reply) => {

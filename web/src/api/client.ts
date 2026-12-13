@@ -17,12 +17,12 @@ export class ApiError extends Error {
 export const isApiError = (value: unknown): value is ApiError => value instanceof ApiError;
 
 let csrfToken: string | null = null;
-let onSessionLost: (() => void) | null = null;
+let onSessionLost: ((erro?: ErroApi) => void) | null = null;
 
 export const setCsrfToken = (token: string | null): void => {
   csrfToken = token;
 };
-export const setSessionLostHandler = (handler: (() => void) | null): void => {
+export const setSessionLostHandler = (handler: ((erro?: ErroApi) => void) | null): void => {
   onSessionLost = handler;
 };
 
@@ -80,6 +80,8 @@ export async function api<T>(path: string, options: Options = {}): Promise<T> {
         orientacao: 'Atualize a página e tente de novo.',
       } satisfies ErroApi);
     if (response.status === 401 && erro.tipo === 'sessao') onSessionLost?.();
+    // Assinatura suspensa no meio do uso: o servidor já encerrou a sessão; a tela volta ao começo com o aviso.
+    if (response.status === 403 && erro.tipo === 'assinatura') onSessionLost?.(erro);
     throw new ApiError(response.status, erro);
   }
   return parsed as T;

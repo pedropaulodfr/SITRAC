@@ -1,6 +1,7 @@
 import type { FastifyReply } from 'fastify';
 import { Guard } from './auth/guard';
 import type { LoginThrottle } from './auth/login-throttle';
+import type { Assinaturas } from './assinaturas/assinaturas';
 import type { SessionRecord, SessionStore } from './auth/session-store';
 import type { TtlCache } from './cache/ttl-cache';
 import type { AppConfig } from './config/env';
@@ -19,6 +20,7 @@ export interface AppContext {
   throttle: LoginThrottle;
   idempotency: Idempotency;
   guard: Guard;
+  assinaturas: Assinaturas;
   /** HMAC com a chave do servidor (chaves de limite de tentativas). */
   hmac: (...parts: string[]) => string;
   tenantOf: (cityCode: string, username: string) => string;

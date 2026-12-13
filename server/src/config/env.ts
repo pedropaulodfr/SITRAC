@@ -7,7 +7,9 @@
  * - Em produção o endereço do RCC precisa ser HTTPS, a origem pública também, e o cookie é `__Host-` + Secure.
  */
 import { randomBytes } from 'node:crypto';
+import { existsSync, realpathSync } from 'node:fs';
 import { isIP } from 'node:net';
+import path from 'node:path';
 import { z } from 'zod';
 import { parseKey } from '../auth/crypto';
 
@@ -124,6 +126,8 @@ const rawSchema = z.object({
   RCC_MAX_CONCURRENCY: intInRange('RCC_MAX_CONCURRENCY', 8, 1, 64),
   RCC_FEATURE_EXCLUI_CTR: flag(false),
   RCC_FICHA_ALLOWED_HOSTS: list,
+  ASSINATURAS_ARQUIVO: z.string().trim().optional(),
+  ASSINATURAS_CARENCIA_DIAS: intInRange('ASSINATURAS_CARENCIA_DIAS', 5, 0, 90),
   SERVE_WEB: flag(false),
   WEB_DIST_DIR: z.string().trim().default('dist/web'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).optional(),
@@ -160,6 +164,8 @@ export interface AppConfig {
   };
   /** `simulado` quando o endereço do RCC não é o oficial (mock de desenvolvimento): a interface avisa. */
   ambiente: { tipo: AmbienteTipo; rotulo: string };
+  /** Lista de liberação de clientes (ver server/src/assinaturas). `undefined` = controle desligado. */
+  assinaturas: { arquivo: string | undefined; carenciaDias: number };
   serveWeb: boolean;
   webDistDir: string;
   logLevel: string;
@@ -274,6 +280,28 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
     problemas.push('RCC_ENDPOINT não é uma URL válida');
   }
 
+  // ---- lista de clientes: nunca dentro da pasta que o servidor entrega ao navegador
+  if (raw.ASSINATURAS_ARQUIVO) {
+    const real = (p: string): string => {
+      const abs = path.resolve(p);
+      try {
+        return existsSync(abs) ? realpathSync(abs) : abs;
+      } catch {
+        return abs;
+      }
+    };
+    const dentro = (arquivo: string, pasta: string): boolean => {
+      const rel = path.relative(pasta, arquivo);
+      return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+    };
+    const arquivo = real(raw.ASSINATURAS_ARQUIVO);
+    for (const servida of [real(raw.WEB_DIST_DIR), real('web')]) {
+      if (dentro(arquivo, servida)) {
+        problemas.push('ASSINATURAS_ARQUIVO está dentro de uma pasta que o servidor entrega ao navegador (' + path.basename(servida) + '): mova o arquivo para fora do código e da interface');
+      }
+    }
+  }
+
   if (problemas.length > 0) throw new ConfigError(problemas);
 
   const oficial = rccHost === OFFICIAL_RCC_HOST;
@@ -303,6 +331,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
     ambiente: oficial
       ? { tipo: 'oficial', rotulo: 'RCC oficial' }
       : { tipo: 'simulado', rotulo: 'Ambiente de demonstração: o RCC é simulado e os dados são fictícios' },
+    assinaturas: { arquivo: raw.ASSINATURAS_ARQUIVO, carenciaDias: raw.ASSINATURAS_CARENCIA_DIAS },
     serveWeb: raw.SERVE_WEB || isProduction,
     webDistDir: raw.WEB_DIST_DIR,
     logLevel: raw.LOG_LEVEL ?? (raw.NODE_ENV === 'test' ? 'silent' : isProduction ? 'info' : 'debug'),

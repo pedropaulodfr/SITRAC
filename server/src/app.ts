@@ -10,6 +10,7 @@ import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 import fastifyStatic from '@fastify/static';
 import Fastify, { type FastifyInstance, type FastifyReply } from 'fastify';
+import { Assinaturas } from './assinaturas/assinaturas';
 import { Guard } from './auth/guard';
 import { LoginThrottle } from './auth/login-throttle';
 import { deriveKey, hmac, SecretBox, tenantId } from './auth/crypto';
@@ -107,6 +108,12 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
   const macKey = deriveKey(config.sessionKey, 'hmac'); // outra chave que a da cifra
   const sessions = new SessionStore({ idleMs: config.sessionIdleMs, maxMs: config.sessionMaxMs, box, now });
   const cache = new TtlCache(2_000, now);
+  const assinaturas = new Assinaturas({
+    arquivo: config.assinaturas.arquivo,
+    carenciaDias: config.assinaturas.carenciaDias,
+    now,
+    log: (m) => app.log.info(m),
+  });
   const context: AppContext = {
     config,
     rcc,
@@ -115,7 +122,8 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
     data: new RccData(rcc, cache),
     throttle: new LoginThrottle(undefined, now),
     idempotency: new Idempotency(undefined, now),
-    guard: new Guard(config, sessions),
+    assinaturas,
+    guard: new Guard(config, sessions, assinaturas),
     hmac: (...parts) => hmac(macKey, ...parts),
     tenantOf: (cityCode, username) => tenantId(macKey, cityCode, username),
     versao: APP_VERSION,

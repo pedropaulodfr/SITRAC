@@ -22,7 +22,8 @@
     "mock:rcc": "tsx --tsconfig server/tsconfig.json tools/mock-rcc/main.ts",
     "rcc:smoke": "tsx --tsconfig server/tsconfig.json tools/rcc-smoke.ts",
     "docs:diagramas": "node tools/diagramas/build.mjs",
-    "scan:segredos": "tsx --tsconfig server/tsconfig.json tools/scan-secrets.ts"
+    "scan:segredos": "tsx --tsconfig server/tsconfig.json tools/scan-secrets.ts",
+    "assinaturas": "tsx --tsconfig server/tsconfig.json tools/assinaturas.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.5",

@@ -61,13 +61,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   // Quando o servidor diz que a sessão acabou, a tela volta para o começo com um aviso.
   useEffect(() => {
-    setSessionLostHandler(() => {
+    setSessionLostHandler((erro) => {
       if (saindo.current) return;
       fim.current = 'expirada';
       // guarda a tela em que a pessoa estava: depois de entrar de novo ela volta para lá
       const from = window.location.pathname + window.location.search;
       encerrarLocal();
-      void navigate('/', { replace: true, state: { aviso: 'sessao-expirada', ...(from === '/' || from.startsWith('/entrar') ? {} : { from }) } });
+      void navigate('/', { replace: true, state: { aviso: erro?.tipo === 'assinatura' ? 'assinatura' : 'sessao-expirada', ...(from === '/' || from.startsWith('/entrar') ? {} : { from }) } });
     });
     return () => setSessionLostHandler(null);
   }, [encerrarLocal, navigate]);
