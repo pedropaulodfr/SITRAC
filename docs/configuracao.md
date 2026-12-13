@@ -29,6 +29,7 @@ os problemas de uma vez (sem imprimir valores secretos).
 | `ASSINATURAS_AUDITORIA` | `<ASSINATURAS_ARQUIVO>.auditoria.jsonl` | — | Arquivo do histórico de alterações do painel de administração (uma linha JSON por ação, sem senhas). Também não pode ficar numa pasta servida ao navegador. |
 | `ADMIN_ATIVO` | `false` | — | Liga o painel de administração em `/admin`. Desligado, as rotas `/admin/api/*` não existem (404). Exige `ASSINATURAS_ARQUIVO` e `ADMIN_CREDENCIAIS`. Ver [`assinaturas.md`](assinaturas.md). |
 | `ADMIN_CREDENCIAIS` | vazio | **Sim, com `ADMIN_ATIVO`** | Administradores no formato `usuario:hash`, separados por vírgula. O hash (scrypt, nunca a senha) sai de `npm run admin:senha -- <usuario>`. |
+| `ADMIN_TOTP` | vazio | Recomendado | Segundo fator do painel: `usuario:segredo` (base32), separados por vírgula; o usuário precisa existir em `ADMIN_CREDENCIAIS`. Quem tem segredo só entra com senha **e** o código de 6 dígitos do app autenticador. Gerado por `npm run admin:totp -- <usuario>`. |
 | `SERVE_WEB` | `false` (sempre ligado em produção) | — | O servidor entrega a interface compilada. Só funciona se `WEB_DIST_DIR/index.html` existir (`npm run build`). |
 | `WEB_DIST_DIR` | `dist/web` | — | Pasta da interface compilada. |
 

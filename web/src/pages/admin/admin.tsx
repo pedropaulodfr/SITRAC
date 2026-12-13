@@ -33,13 +33,18 @@ export function AdminPage() {
 function Login({ onEntrou }: { onEntrou: () => void }) {
   const [usuario, setUsuario] = useState('');
   const [senha, setSenha] = useState('');
+  const [codigo, setCodigo] = useState('');
   const entrar = useMutation({
-    mutationFn: () => admin.entrar(usuario.trim(), senha),
+    mutationFn: () => admin.entrar(usuario.trim(), senha, codigo.trim()),
     onSuccess: () => {
       setSenha('');
+      setCodigo('');
       onEntrou();
     },
-    onError: () => setSenha(''),
+    onError: () => {
+      setSenha('');
+      setCodigo('');
+    },
   });
   const enviar = (e: FormEvent) => {
     e.preventDefault();
@@ -56,6 +61,9 @@ function Login({ onEntrou }: { onEntrou: () => void }) {
         {entrar.isError ? <ErrorNotice error={entrar.error} /> : null}
         <Field label="Usuário">{(c) => <input {...c} className="input" value={usuario} onChange={(e) => setUsuario(e.target.value)} autoCapitalize="none" autoComplete="username" />}</Field>
         <Field label="Senha">{(c) => <input {...c} className="input" type="password" value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="current-password" />}</Field>
+        <Field label="Código do autenticador" hint="6 dígitos do app. Deixe em branco se você não usa o segundo fator.">
+          {(c) => <input {...c} className="input" inputMode="numeric" value={codigo} onChange={(e) => setCodigo(e.target.value)} autoComplete="one-time-code" maxLength={10} />}
+        </Field>
         <Button type="submit" size="lg" block loading={entrar.isPending} loadingText="Entrando…">
           Entrar
         </Button>

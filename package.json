@@ -24,7 +24,8 @@
     "docs:diagramas": "node tools/diagramas/build.mjs",
     "scan:segredos": "tsx --tsconfig server/tsconfig.json tools/scan-secrets.ts",
     "assinaturas": "tsx --tsconfig server/tsconfig.json tools/assinaturas.ts",
-    "admin:senha": "tsx --tsconfig server/tsconfig.json tools/admin-senha.ts"
+    "admin:senha": "tsx --tsconfig server/tsconfig.json tools/admin-senha.ts",
+    "admin:totp": "tsx --tsconfig server/tsconfig.json tools/admin-totp.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.5",

@@ -12,6 +12,7 @@ import { SITUACOES, type Cliente } from '../assinaturas/assinaturas';
 import { LoginThrottle } from '../auth/login-throttle';
 import { newToken, safeEqual } from '../auth/crypto';
 import { conferirSenha, HASH_FALSO } from '../auth/password';
+import { conferirTotp } from '../auth/totp';
 import type { AppContext } from '../context';
 import { AppError, appError } from '../http/errors';
 import { Auditoria } from './auditoria';
@@ -32,7 +33,7 @@ const dataIso = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'use a data no formato A
 const texto = z.string().trim().min(1).max(120);
 const usuarioRcc = z.string().trim().min(1).max(60);
 
-const entrarSchema = z.object({ usuario: z.string().trim().min(1).max(60), senha: z.string().min(1).max(200) });
+const entrarSchema = z.object({ usuario: z.string().trim().min(1).max(60), senha: z.string().min(1).max(200), codigo: z.string().max(20).optional() });
 const empresaSchema = z.object({ empresa: texto });
 const adicionarSchema = z.object({
   empresa: texto,
@@ -50,6 +51,8 @@ export function adminRoutes(app: FastifyInstance, context: AppContext): void {
   const { config, guard, assinaturas } = context;
   const auditoria = new Auditoria(config.admin.auditoria, () => Date.now());
   const sessions = new Map<string, AdminSession>();
+  /** Último passo de TOTP aceito por administrador (impede reutilizar um código visto por alguém). */
+  const ultimoPasso = new Map<string, number>();
   const throttle = new LoginThrottle({ pairMax: 5, accountMax: 15, ipMax: 20, windowMs: 15 * 60_000, blockMs: 15 * 60_000 });
   const cookieName = config.isProduction ? '__Host-sitrac.adm' : 'sitrac.adm';
 
@@ -133,7 +136,7 @@ export function adminRoutes(app: FastifyInstance, context: AppContext): void {
   app.post('/admin/api/entrar', { config: { rateLimit: LOGIN_RATE } }, async (request, reply): Promise<AdminSessaoDTO> => {
     guard.checkOrigin(request);
     guard.requireJson(request);
-    const { usuario, senha } = entrarSchema.parse(request.body);
+    const { usuario, senha, codigo } = entrarSchema.parse(request.body);
     const nome = usuario.toLowerCase();
     const kIp = context.hmac('admip', request.ip);
     const kConta = context.hmac('admconta', nome);
@@ -147,10 +150,18 @@ export function adminRoutes(app: FastifyInstance, context: AppContext): void {
     const guardado = config.admin.credenciais.get(nome);
     // sempre gasta o tempo de conferir um hash, exista o usuário ou não
     const ok = await conferirSenha(senha, guardado ?? HASH_FALSO);
-    if (!guardado || !ok) {
+    // Segundo fator (quando o administrador tem segredo): confere sempre, e a falha tem a mesma mensagem da senha errada.
+    const segredo = config.admin.totp.get(nome);
+    let passoOk = true;
+    if (segredo) {
+      const passo = conferirTotp(segredo, codigo ?? '', Date.now());
+      passoOk = passo !== undefined && passo > (ultimoPasso.get(nome) ?? -1);
+      if (passoOk && passo !== undefined) ultimoPasso.set(nome, passo); // o mesmo código não vale duas vezes
+    }
+    if (!guardado || !ok || !passoOk) {
       throttle.registerFailure(kIp, kConta);
       auditoria.registrar({ admin: nome.slice(0, 40), acao: 'login-falhou', ip: ip(request) });
-      throw appError(401, 'credenciais', 'Usuário ou senha não conferem', 'Confira os dados e tente de novo.');
+      throw appError(401, 'credenciais', 'Usuário, senha ou código não conferem', 'Confira os dados e tente de novo.');
     }
     throttle.registerSuccess(kIp, kConta);
     varrer();

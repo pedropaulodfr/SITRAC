@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { conferirSenha, hashSenha } from '../../src/auth/password';
+import { codigoDoPasso, conferirTotp, gerarSegredoTotp } from '../../src/auth/totp';
 import { CONTA_A, CONTA_B, makeHarness, ORIGIN, type Harness } from '../helpers/app-harness';
 
 const SENHA = 'uma-senha-bem-longa-123';
@@ -179,5 +180,50 @@ describe('gestão de clientes', () => {
     const { cookie, csrf } = await entrarAdmin(app);
     expect((await post(app, cookie!, csrf, '/admin/api/sair', {})).statusCode).toBe(200);
     expect((await get(app, cookie!, '/admin/api/clientes')).statusCode).toBe(401);
+  });
+});
+
+describe('segundo fator (TOTP)', () => {
+  const passoAgora = () => Math.floor(Date.now() / 1000 / 30);
+  const tentar = (app: Harness['app'], codigo?: string, senha = SENHA) =>
+    app.inject({ method: 'POST', url: '/admin/api/entrar', headers, payload: JSON.stringify({ usuario: 'ana', senha, ...(codigo ? { codigo } : {}) }) });
+
+  it('confere o código, aceita o passo vizinho e recusa o resto', () => {
+    const seg = gerarSegredoTotp();
+    const agora = Date.now();
+    const bom = codigoDoPasso(seg, Math.floor(agora / 1000 / 30));
+    expect(conferirTotp(seg, bom, agora)).toBe(Math.floor(agora / 1000 / 30));
+    expect(conferirTotp(seg, codigoDoPasso(seg, Math.floor(agora / 1000 / 30) - 1), agora)).toBeDefined();
+    expect(conferirTotp(seg, codigoDoPasso(seg, Math.floor(agora / 1000 / 30) - 5), agora)).toBeUndefined();
+    expect(conferirTotp(seg, 'abcdef', agora)).toBeUndefined();
+  });
+
+  it('bate com o vetor de teste da RFC 6238 (segredo ASCII 12345678901234567890, T=59 s)', () => {
+    // base32 de "12345678901234567890"
+    expect(codigoDoPasso('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', 1)).toBe('287082');
+  });
+
+  it('com segredo, a senha certa sozinha não entra; com o código certo entra; o mesmo código não vale duas vezes', async () => {
+    const seg = gerarSegredoTotp();
+    const { app } = await subir({ ADMIN_TOTP: `ana:${seg}` });
+    const bom = codigoDoPasso(seg, passoAgora());
+    const semCodigo = await tentar(app);
+    expect(semCodigo.statusCode).toBe(401);
+    expect((await tentar(app, '000000')).statusCode).toBe(401);
+    expect((await tentar(app, bom)).statusCode).toBe(200);
+    expect((await tentar(app, bom)).statusCode).toBe(401);
+  });
+
+  it('código certo com senha errada não entra e a mensagem é a mesma', async () => {
+    const seg = gerarSegredoTotp();
+    const { app } = await subir({ ADMIN_TOTP: `ana:${seg}` });
+    const r = await tentar(app, codigoDoPasso(seg, passoAgora()), 'senha-errada-123');
+    expect(r.statusCode).toBe(401);
+    expect(r.json()).toMatchObject({ erro: { titulo: 'Usuário, senha ou código não conferem' } });
+  });
+
+  it('ADMIN_TOTP inválido ou de usuário desconhecido impede o servidor de subir', async () => {
+    await expect(makeHarness({ ASSINATURAS_ARQUIVO: arquivo, ADMIN_ATIVO: 'true', ADMIN_CREDENCIAIS: `ana:${hash}`, ADMIN_TOTP: 'ana:curto' })).rejects.toThrow(/ADMIN_TOTP/);
+    await expect(makeHarness({ ASSINATURAS_ARQUIVO: arquivo, ADMIN_ATIVO: 'true', ADMIN_CREDENCIAIS: `ana:${hash}`, ADMIN_TOTP: `bia:${gerarSegredoTotp()}` })).rejects.toThrow(/ADMIN_TOTP/);
   });
 });

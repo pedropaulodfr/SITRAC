@@ -13,6 +13,7 @@ import path from 'node:path';
 import { z } from 'zod';
 import { parseKey } from '../auth/crypto';
 import { formatoDeHashValido } from '../auth/password';
+import { formatoDeSegredoValido } from '../auth/totp';
 
 const DEFAULT_RCC_ENDPOINT = 'https://ws.coletas.online/WSColetas.asmx';
 const OFFICIAL_RCC_HOST = 'ws.coletas.online';
@@ -132,6 +133,7 @@ const rawSchema = z.object({
   ASSINATURAS_AUDITORIA: z.string().trim().optional(),
   ADMIN_ATIVO: flag(false),
   ADMIN_CREDENCIAIS: z.string().optional(),
+  ADMIN_TOTP: z.string().optional(),
   SERVE_WEB: flag(false),
   WEB_DIST_DIR: z.string().trim().default('dist/web'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).optional(),
@@ -171,7 +173,7 @@ export interface AppConfig {
   /** Lista de liberação de clientes (ver server/src/assinaturas). `undefined` = controle desligado. */
   assinaturas: { arquivo: string | undefined; carenciaDias: number };
   /** Painel de administração das assinaturas. Desligado por padrão: com `ativo=false` as rotas /admin/api não existem (404). */
-  admin: { ativo: boolean; credenciais: ReadonlyMap<string, string>; auditoria: string | undefined };
+  admin: { ativo: boolean; credenciais: ReadonlyMap<string, string>; totp: ReadonlyMap<string, string>; auditoria: string | undefined };
   serveWeb: boolean;
   webDistDir: string;
   logLevel: string;
@@ -314,6 +316,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
 
   // ---- painel de administração
   const adminCreds = new Map<string, string>();
+  const adminTotp = new Map<string, string>();
   if (raw.ADMIN_ATIVO) {
     if (!raw.ASSINATURAS_ARQUIVO) problemas.push('ADMIN_ATIVO exige ASSINATURAS_ARQUIVO (o painel edita essa lista)');
     // formato: usuario:hash,usuario2:hash2  (o hash não tem vírgula nem dois-pontos)
@@ -328,6 +331,18 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
       adminCreds.set(usuario, hash);
     }
     if (adminCreds.size === 0 && !problemas.some((p) => p.startsWith('ADMIN_CREDENCIAIS'))) problemas.push('ADMIN_ATIVO exige ADMIN_CREDENCIAIS com ao menos um administrador');
+
+    // segundo fator (opcional por administrador): usuario:SEGREDO_BASE32
+    for (const item of (raw.ADMIN_TOTP ?? '').split(',').map((x) => x.trim()).filter(Boolean)) {
+      const i = item.indexOf(':');
+      const usuario = i > 0 ? item.slice(0, i).trim().toLowerCase() : '';
+      const segredo = i > 0 ? item.slice(i + 1).trim().toUpperCase() : '';
+      if (!adminCreds.has(usuario) || !formatoDeSegredoValido(segredo)) {
+        problemas.push('ADMIN_TOTP: cada item precisa ser usuario:segredo (usuário já listado em ADMIN_CREDENCIAIS; segredo gerado por "npm run admin:totp")');
+        break;
+      }
+      adminTotp.set(usuario, segredo);
+    }
   }
 
   if (problemas.length > 0) throw new ConfigError(problemas);
@@ -360,7 +375,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
       ? { tipo: 'oficial', rotulo: 'RCC oficial' }
       : { tipo: 'simulado', rotulo: 'Ambiente de demonstração: o RCC é simulado e os dados são fictícios' },
     assinaturas: { arquivo: raw.ASSINATURAS_ARQUIVO, carenciaDias: raw.ASSINATURAS_CARENCIA_DIAS },
-    admin: { ativo: raw.ADMIN_ATIVO, credenciais: adminCreds, auditoria: auditoriaArquivo },
+    admin: { ativo: raw.ADMIN_ATIVO, credenciais: adminCreds, totp: adminTotp, auditoria: auditoriaArquivo },
     serveWeb: raw.SERVE_WEB || isProduction,
     webDistDir: raw.WEB_DIST_DIR,
     logLevel: raw.LOG_LEVEL ?? (raw.NODE_ENV === 'test' ? 'silent' : isProduction ? 'info' : 'debug'),

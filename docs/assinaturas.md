@@ -61,7 +61,8 @@ adicionar/remover usuários do RCC, remover cliente e **histórico das alteraç�
    npm run admin:senha -- ana
    ```
 2. No `.env.prod` (nunca no Git) coloque `ADMIN_ATIVO=true` e `ADMIN_CREDENCIAIS='ana:<hash>'` (vários administradores: separe por vírgula, dentro das mesmas aspas). **As aspas simples são obrigatórias:** o hash contém o caractere `$` e o `start.sh` lê o `.env.prod` como script de shell, que o expandiria e quebraria a configuração (o servidor não sobe). Exige `ASSINATURAS_ARQUIVO`.
-3. Reinicie o servidor e abra `https://seu-endereço/admin`.
+3. **Segundo fator (recomendado):** `npm run admin:totp -- ana` mostra uma chave. Cadastre-a no app autenticador (Google Authenticator, Authy, 1Password…: "inserir chave de configuração", baseada em tempo) e coloque no `.env.prod` a linha `ADMIN_TOTP='ana:<chave>'` (também entre aspas simples). Daí o login pede senha **e** o código de 6 dígitos; cada código vale uma vez só.
+4. Reinicie o servidor e abra `https://seu-endereço/admin`.
 
 Proteções: login próprio (hash scrypt, não o do RCC), limite de tentativas, sessão curta (15 min parado, 2 h no máximo), cookie `HttpOnly`/`SameSite=Strict`,
 `Origin` + token CSRF em toda alteração, validação antes de gravar (uma alteração que deixaria a lista inválida é recusada e nada é gravado) e auditoria em

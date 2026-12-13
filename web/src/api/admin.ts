@@ -40,8 +40,8 @@ export const admin = {
     csrf = s.autenticado ? (s.csrfToken ?? null) : null;
     return s;
   },
-  entrar: async (usuario: string, senha: string): Promise<AdminSessaoDTO> => {
-    const s = await chamar<AdminSessaoDTO>('/entrar', 'POST', { usuario, senha });
+  entrar: async (usuario: string, senha: string, codigo?: string): Promise<AdminSessaoDTO> => {
+    const s = await chamar<AdminSessaoDTO>('/entrar', 'POST', { usuario, senha, ...(codigo ? { codigo } : {}) });
     csrf = s.csrfToken ?? null;
     return s;
   },
