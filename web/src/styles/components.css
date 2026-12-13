@@ -236,6 +236,10 @@
   gap: var(--s-4);
 }
 /* float: a legenda deixa de ser a "legenda desenhada sobre a borda" do navegador e vira um título comum dentro do bloco */
+/* Grupo de campos dentro de um cartão branco: o respiro do cartão não pode ser zerado pelo .fieldset. */
+.surface.fieldset {
+  padding: var(--s-5);
+}
 .fieldset__title {
   float: left;
   width: 100%;
