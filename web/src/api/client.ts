@@ -18,6 +18,9 @@ export const isApiError = (value: unknown): value is ApiError => value instanceo
 
 let csrfToken: string | null = null;
 let onSessionLost: ((erro?: ErroApi) => void) | null = null;
+/** Quando o servidor respondeu pela última vez: é o que renova a inatividade da sessão lá. */
+let ultimaResposta = Date.now();
+export const ultimaRespostaEm = (): number => ultimaResposta;
 
 export const setCsrfToken = (token: string | null): void => {
   csrfToken = token;
@@ -62,6 +65,7 @@ export async function api<T>(path: string, options: Options = {}): Promise<T> {
     throw new ApiError(0, SEM_CONEXAO);
   }
 
+  ultimaResposta = Date.now();
   const text = await response.text();
   let parsed: unknown;
   try {

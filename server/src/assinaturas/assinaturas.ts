@@ -111,6 +111,19 @@ export class Assinaturas {
     return this.avaliar(cliente);
   }
 
+  /** Prefeituras em que este login consta na lista (sem olhar a situação: quem decide é `consultar`, depois de provar a senha). */
+  prefeiturasDoUsuario(usuario: string): string[] {
+    if (!this.arquivo) return [];
+    this.recarregarSePreciso();
+    const alvo = usuario.trim().toLowerCase();
+    const achadas = new Set<string>();
+    for (const chave of this.indice.keys()) {
+      const [prefeitura, nome] = chave.split('\u0000');
+      if (prefeitura && nome === alvo) achadas.add(prefeitura);
+    }
+    return [...achadas];
+  }
+
   /** Situação efetiva de um cliente (aplica vencimento e carência). */
   avaliar(cliente: Cliente): Veredito {
     if (cliente.situacao === 'suspensa') return { liberado: false, situacao: 'suspensa', empresa: cliente.empresa };

@@ -108,3 +108,48 @@ O servidor compilado (`dist/server/main.js`) contém só o código do SITRAC e o
 5. Testar as telas em **um celular de verdade** (só emulação foi usada).
 6. `TRUST_PROXY` conferido: tente entrar 6 vezes com um **usuário que não existe** (assim nenhuma conta real é arriscada) e veja o bloqueio valer **para você**; uma segunda pessoa, de outro endereço, deve conseguir tentar normalmente. Se o bloqueio atingir todo mundo, o servidor está enxergando só o endereço do proxy.
 7. Um teste de invasão ou revisão externa, se a base de usuários for relevante.
+
+## J4 Core: publicado em `https://sitrac.spaceapps.online` (2026-12-12)
+
+O SITRAC roda num **Samsung Galaxy J4 Core** (Android 8.1, ARM 32 bits, 858 MB de RAM) que serve os sites de `spaceapps.online` por um túnel nomeado da Cloudflare. A descrição do servidor
+está em `D:\Documentos\deepseek-harness\default-workspace\j4core-demo\README.md`. Isto aqui é o que é específico do SITRAC.
+
+| Item | Valor |
+|---|---|
+| Endereço | `https://sitrac.spaceapps.online` (CNAME proxied para o túnel `j4core`, criado com `cloudflared tunnel route dns`) |
+| Processo | `node dist/server/main.js` em `~/sitrac` (Node 26 do Termux), `127.0.0.1:3210`, cerca de 55 MB de RAM |
+| Túnel | `config.yml` ganhou `sitrac.spaceapps.online → http://127.0.0.1:3210` (antes do `http_status:404`) |
+| Supervisão | `~/watchdog.sh` ganhou um bloco que recria o SITRAC em até 30 s se ele cair |
+| Segredos | `~/sitrac/.env.prod` (permissão 600, **só no celular**): `SESSION_ENCRYPTION_KEY` aleatória gerada lá, `TRUST_PROXY=1`, `PUBLIC_ORIGIN=https://sitrac.spaceapps.online`, `NODE_ENV=production`. Nada disso vai ao Git. |
+| RCC | o oficial (`https://ws.coletas.online`); o celular o alcança normalmente |
+
+### Atualizar
+
+Com o celular no cabo ou com adb por Wi-Fi, no PC:
+
+```powershell
+.\deploy\j4core\atualizar.ps1
+```
+
+Compila, monta o pacote só de JavaScript (o celular não compila), confere a integridade, instala numa pasta de espera, troca `dist` e `node_modules`, reinicia e confere o endereço público.
+Se a versão nova não responder em 60 s, a anterior volta sozinha. O `.env.prod` nunca é tocado.
+
+### O que mudou nos arquivos do servidor
+
+`watchdog.sh` e `config.yml` do celular foram alterados (cópias de segurança do original ficaram fora do projeto). Eu também apliquei a mesma alteração nas cópias que o
+redeploy do portal usa (`SpaceAppsPage\deploy\j4core\watchdog.sh` e `config.yml`) e em `j4core-demo\watchdog.sh`; sem isso, um redeploy do portal apagaria a rota e a supervisão do SITRAC.
+
+### Limites que valem para este servidor
+
+- **Uma instância**, no aparelho. Se o celular desligar (bateria, reinício), o SITRAC cai e **todos saem da sessão**; depois de um reinício do aparelho nada sobe sozinho, é preciso religar com `j4core.cmd restart-all` (com cabo).
+- O túnel precisa subir em **primeiro plano** (`tunnel-fg.sh`): em segundo plano o `cloudflared` trava neste aparelho. Foi assim que o túnel foi religado depois da mudança do `config.yml`.
+- A listagem de prefeituras e o login dependem do RCC e do Wi-Fi do aparelho; a primeira consulta leva alguns segundos.
+- Ainda valem as pendências da seção 8 do `docs/seguranca.md` (trocar a senha de teste do RCC, teste de invasão por pessoas).
+
+### Login por usuário (assinaturas ligadas)
+
+Com `ASSINATURAS_ARQUIVO` definido, a tela inicial é só usuário e senha: o servidor descobre a prefeitura pela lista de clientes e confere a senha no RCC.
+Se o mesmo login estiver em mais de uma prefeitura, a senha é conferida em cada uma e só então a pessoa escolhe entre as que valeram (nenhuma sessão é criada antes da escolha).
+Usuário fora da lista e senha errada recebem a mesma resposta. Sem a lista (desenvolvimento e testes) a escolha da prefeitura continua sendo o primeiro passo.
+No painel `/admin`, o cadastro de cliente escolhe a prefeitura numa lista lida do RCC (`ListaPrefeituras`); um código fora dessa lista é recusado.
+A sessão que termina (inatividade, fim do prazo, servidor reiniciado, acesso suspenso) tira a pessoa da tela sozinha: o navegador confere ao voltar para a aba e quando o tempo vence, sem precisar clicar.

@@ -1,4 +1,5 @@
-import { Eye, EyeOff, LockKeyhole } from 'lucide-react';
+import type { PrefeituraDTO } from '@shared/contracts';
+import { ChevronRight, Eye, EyeOff, LockKeyhole } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { isApiError } from '../api/client';
@@ -7,17 +8,24 @@ import { Brand, SimulatedBanner } from '../components/shell';
 import { BackLink, Button, ErrorNotice, Field, Notice } from '../components/ui';
 import { useTitle } from '../lib/title';
 import { useSession } from '../state/session';
-import { rememberCity } from './prefeitura';
+import { AvisosDeSessao, rememberCity, type EstadoDeEntrada } from './prefeitura';
 
-/** Tela 2: login com o usuário e a senha do próprio RCC. O SITRAC não tem cadastro de usuários. */
+/**
+ * Login com o usuário e a senha do próprio RCC. O SITRAC não tem cadastro de usuários.
+ * Sem prefeitura na rota (`/`), o servidor descobre a prefeitura pelo usuário; só se o mesmo login valer em mais de uma
+ * é que a pessoa escolhe aqui mesmo. Com `/entrar/:codigo` (servidor sem lista de assinaturas) a prefeitura já veio escolhida.
+ */
 export function LoginPage() {
-  const { codigo = '' } = useParams();
+  const { codigo } = useParams();
   useTitle('Entrar');
   const navigate = useNavigate();
   const location = useLocation();
   const { entrar, status } = useSession();
-  const prefeituras = usePrefeituras();
+  const prefeituras = usePrefeituras(codigo !== undefined);
   const prefeitura = prefeituras.data?.itens.find((p) => p.codigo === codigo);
+  const estado = location.state as EstadoDeEntrada | null;
+  /** Quando o mesmo login vale em várias prefeituras: as opções (já provadas com a senha). */
+  const [opcoes, setOpcoes] = useState<PrefeituraDTO[] | null>(null);
 
   const [usuario, setUsuario] = useState('');
   const [senha, setSenha] = useState('');
@@ -45,8 +53,12 @@ export function LoginPage() {
     setErro(null);
     setEnviando(true);
     try {
-      await entrar({ cityCode: codigo, username: usuario.trim(), password: senha });
-      rememberCity(codigo);
+      const sessao = await entrar({ ...(codigo ? { cityCode: codigo } : {}), username: usuario.trim(), password: senha });
+      if (!sessao.autenticado && sessao.escolherPrefeitura?.length) {
+        setOpcoes(sessao.escolherPrefeitura); // a senha fica na memória só até a escolha
+        return;
+      }
+      if (codigo) rememberCity(codigo);
       setSenha('');
     } catch (e) {
       setErro(e);
@@ -55,6 +67,28 @@ export function LoginPage() {
     } finally {
       setEnviando(false);
     }
+  };
+
+  const escolher = async (escolhida: PrefeituraDTO) => {
+    setErro(null);
+    setEnviando(true);
+    try {
+      await entrar({ cityCode: escolhida.codigo, username: usuario.trim(), password: senha });
+      rememberCity(escolhida.codigo);
+      setSenha('');
+    } catch (e) {
+      setErro(e);
+      setOpcoes(null);
+      setSenha('');
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  const voltarDaEscolha = () => {
+    setOpcoes(null);
+    setSenha('');
+    setErro(null);
   };
 
   return (
@@ -66,12 +100,12 @@ export function LoginPage() {
         </div>
       </div>
       <main className="entry__main" id="conteudo" tabIndex={-1}>
-        <BackLink to="/">Trocar de prefeitura</BackLink>
+        {codigo !== undefined ? <BackLink to="/">Trocar de prefeitura</BackLink> : <AvisosDeSessao estado={estado} />}
         <div className="stack">
           <h1 className="entry__title" tabIndex={-1}>
             Entrar no SITRAC
           </h1>
-          {prefeitura ? (
+          {codigo === undefined ? null : prefeitura ? (
             <p className="page-sub">
               Prefeitura: <strong>{prefeitura.nome}</strong> <span className="city__code">{prefeitura.codigo}</span>
             </p>
@@ -88,6 +122,28 @@ export function LoginPage() {
           )}
         </div>
 
+        {opcoes ? (
+          <div className="stack stack--lg">
+            {erro ? <ErrorNotice error={erro} /> : null}
+            <Notice kind="info" title="Seu login vale em mais de uma prefeitura">
+              Escolha em qual delas você quer trabalhar agora. Para trocar depois, saia e entre de novo.
+            </Notice>
+            <ul className="city-list" role="list">
+              {opcoes.map((p) => (
+                <li key={p.codigo}>
+                  <button type="button" className="city" style={{ width: '100%', cursor: 'pointer' }} disabled={enviando} onClick={() => void escolher(p)}>
+                    <span>{p.nome}</span>
+                    <span className="city__code" aria-label={`código ${p.codigo}`}>{p.codigo}</span>
+                    <ChevronRight size={20} aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <Button type="button" variant="quiet" onClick={voltarDaEscolha} disabled={enviando}>
+              Voltar
+            </Button>
+          </div>
+        ) : (
         <form className="stack stack--lg" onSubmit={enviar} noValidate>
           {erro ? <ErrorNotice error={erro} /> : null}
 
@@ -135,7 +191,7 @@ export function LoginPage() {
             )}
           </Field>
 
-          <Button type="submit" size="lg" block loading={enviando} loadingText="Conferindo no RCC…" disabled={!prefeitura && !prefeituras.isError}>
+          <Button type="submit" size="lg" block loading={enviando} loadingText="Conferindo no RCC…" disabled={codigo !== undefined && !prefeitura && !prefeituras.isError}>
             Entrar
           </Button>
 
@@ -144,6 +200,7 @@ export function LoginPage() {
             <span>Sua senha é conferida direto no RCC e fica protegida só durante esta sessão. O SITRAC não tem cadastro próprio.</span>
           </p>
         </form>
+        )}
       </main>
       <footer className="entry__foot">SITRAC — Sua operação sob controle.</footer>
     </div>

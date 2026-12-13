@@ -126,11 +126,29 @@ describe('gestão de clientes', () => {
     expect((await harness.login(CONTA_A).then((s) => s.get('/api/ctrs'))).statusCode).toBe(200);
   });
 
+  it('lista as prefeituras do RCC para o cadastro escolher', async () => {
+    const { app } = await subir();
+    const { cookie } = await entrarAdmin(app);
+    const r = await get(app, cookie!, '/admin/api/prefeituras');
+    expect(r.statusCode).toBe(200);
+    const codigos = (r.json() as { itens: { codigo: string }[] }).itens.map((p) => p.codigo);
+    expect(codigos).toEqual(expect.arrayContaining(['01', '02']));
+    expect((await app.inject({ method: 'GET', url: '/admin/api/prefeituras' })).statusCode).toBe(401);
+  });
+
+  it('recusa cadastrar um código que não está na lista do RCC', async () => {
+    const { app } = await subir();
+    const { cookie, csrf } = await entrarAdmin(app);
+    const r = await post(app, cookie!, csrf, '/admin/api/clientes/adicionar', { empresa: 'Inventada', prefeitura: '88', usuarios: ['x1'] });
+    expect(r.statusCode).toBe(422);
+    expect(readFileSync(arquivo, 'utf8')).not.toContain('Inventada');
+  });
+
   it('adiciona, muda vencimento, mexe em usuários e remove', async () => {
     const { app } = await subir();
     const { cookie, csrf } = await entrarAdmin(app);
     const p = (url: string, body: unknown) => post(app, cookie!, csrf, `/admin/api/clientes/${url}`, body);
-    expect((await p('adicionar', { empresa: 'Nova', prefeitura: '03', usuarios: ['n1'], vencimento: '2027-01-31' })).statusCode).toBe(200);
+    expect((await p('adicionar', { empresa: 'Nova', prefeitura: '97', usuarios: ['n1'], vencimento: '2027-01-31' })).statusCode).toBe(200);
     expect((await p('vencimento', { empresa: 'Nova', vencimento: null })).statusCode).toBe(200);
     expect((await p('usuarios', { empresa: 'Nova', adicionar: ['n2'], remover: ['n1'] })).statusCode).toBe(200);
     const nova = (await get(app, cookie!, '/admin/api/clientes')).json().itens.find((c: { empresa: string }) => c.empresa === 'Nova');

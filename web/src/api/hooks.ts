@@ -40,8 +40,8 @@ const fresh = (first: boolean): string => (freshMode ? `${first ? '?' : '&'}fres
 
 export const useSaude = () => useQuery({ queryKey: ['saude'], queryFn: () => api<SaudeResposta>('/api/saude'), staleTime: Infinity });
 
-export const usePrefeituras = () =>
-  useQuery({ queryKey: ['prefeituras'], queryFn: () => api<PrefeiturasResposta>('/api/prefeituras'), staleTime: 10 * 60_000 });
+export const usePrefeituras = (enabled = true) =>
+  useQuery({ queryKey: ['prefeituras'], queryFn: () => api<PrefeiturasResposta>('/api/prefeituras'), staleTime: 10 * 60_000, enabled });
 
 export const useReferencias = () =>
   useQuery({ queryKey: ['referencias'], queryFn: () => api<ReferenciasDTO>(`/api/referencias${fresh(true)}`), staleTime: 10 * 60_000 });

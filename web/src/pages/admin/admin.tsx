@@ -1,8 +1,8 @@
-import type { AdminClienteDTO, AssinaturaEfetiva, AssinaturaSituacao } from '@shared/contracts';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { AdminClienteDTO, AdminSessaoDTO, AssinaturaEfetiva, AssinaturaSituacao, PrefeiturasResposta } from '@shared/contracts';
+import { useMutation, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
 import { LogOut, Plus, ShieldCheck } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
-import { admin } from '../../api/admin';
+import { useEffect, useState, type FormEvent } from 'react';
+import { admin, aoPerderSessaoAdmin } from '../../api/admin';
 import { Brand } from '../../components/shell';
 import { Button, ErrorNotice, Field, Notice } from '../../components/ui';
 import { useTitle } from '../../lib/title';
@@ -15,7 +15,16 @@ const dataBr = (iso?: string): string => (iso ? iso.split('-').reverse().join('/
 export function AdminPage() {
   useTitle('Administração');
   const client = useQueryClient();
-  const sessao = useQuery({ queryKey: ['admin', 'sessao'], queryFn: admin.sessao, retry: false, staleTime: 30_000 });
+  const sessao = useQuery({ queryKey: ['admin', 'sessao'], queryFn: admin.sessao, retry: false, staleTime: 30_000, refetchOnWindowFocus: 'always' });
+
+  // Qualquer chamada que volte "sua sessão terminou" derruba o painel para a tela de login, sem deixar dados nem botões na tela.
+  useEffect(() => {
+    aoPerderSessaoAdmin(() => {
+      client.removeQueries({ predicate: (q) => q.queryKey[0] === 'admin' && q.queryKey[1] !== 'sessao' });
+      client.setQueryData<AdminSessaoDTO>(['admin', 'sessao'], { autenticado: false });
+    });
+    return () => aoPerderSessaoAdmin(null);
+  }, [client]);
 
   if (sessao.isPending) return <div className="adm adm--centro" role="status" aria-label="Carregando"><span className="sr-only">Carregando…</span></div>;
   if (sessao.isError) {
@@ -76,6 +85,9 @@ function Painel({ usuario }: { usuario: string }) {
   const client = useQueryClient();
   const clientes = useQuery({ queryKey: ['admin', 'clientes'], queryFn: admin.clientes, refetchInterval: 60_000 });
   const auditoria = useQuery({ queryKey: ['admin', 'auditoria'], queryFn: admin.auditoria });
+  // As prefeituras vêm do RCC (ListaPrefeituras): o cadastro escolhe numa lista, nunca digita o código.
+  const prefeituras = useQuery({ queryKey: ['admin', 'prefeituras'], queryFn: admin.prefeituras, staleTime: 10 * 60_000 });
+  const nomes = new Map((prefeituras.data?.itens ?? []).map((p) => [p.codigo, p.nome]));
   const [busca, setBusca] = useState('');
   const [aberto, setAberto] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -128,11 +140,11 @@ function Painel({ usuario }: { usuario: string }) {
             <Plus size={18} aria-hidden="true" /> Novo cliente
           </Button>
         </div>
-        {aberto ? <NovoCliente onFeito={(m) => { setAberto(false); setAviso(m); atualizar(); }} /> : null}
+        {aberto ? <NovoCliente prefeituras={prefeituras} onFeito={(m) => { setAberto(false); setAviso(m); atualizar(); }} /> : null}
 
         <ul className="adm__lista">
           {itens.map((c) => (
-            <Linha key={c.empresa} c={c} carencia={clientes.data?.carenciaDias ?? 5} onFeito={(m) => { setAviso(m); atualizar(); }} />
+            <Linha key={c.empresa} c={c} nomePrefeitura={nomes.get(c.prefeitura)} carencia={clientes.data?.carenciaDias ?? 5} onFeito={(m) => { setAviso(m); atualizar(); }} />
           ))}
         </ul>
         {clientes.isSuccess && itens.length === 0 ? <p className="page-sub">Nenhum cliente encontrado.</p> : null}
@@ -154,7 +166,7 @@ function Painel({ usuario }: { usuario: string }) {
   );
 }
 
-function Linha({ c, carencia, onFeito }: { c: AdminClienteDTO; carencia: number; onFeito: (mensagem: string) => void }) {
+function Linha({ c, nomePrefeitura, carencia, onFeito }: { c: AdminClienteDTO; nomePrefeitura: string | undefined; carencia: number; onFeito: (mensagem: string) => void }) {
   const [venc, setVenc] = useState(c.vencimento ?? '');
   const [novoUsuario, setNovoUsuario] = useState('');
   const m = useMutation({
@@ -170,7 +182,7 @@ function Linha({ c, carencia, onFeito }: { c: AdminClienteDTO; carencia: number;
       <div className="adm__cab">
         <div>
           <strong className="adm__nome">{c.empresa}</strong>
-          <div className="adm__meta">Prefeitura {c.prefeitura} · vencimento {dataBr(c.vencimento)}</div>
+          <div className="adm__meta">{nomePrefeitura ? `${nomePrefeitura} (${c.prefeitura})` : `Prefeitura ${c.prefeitura}`} · vencimento {dataBr(c.vencimento)}</div>
         </div>
         <span className={`adm__tag adm__tag--${c.efetiva}`}>{ROTULO[c.efetiva]}</span>
       </div>
@@ -234,9 +246,10 @@ function Linha({ c, carencia, onFeito }: { c: AdminClienteDTO; carencia: number;
   );
 }
 
-function NovoCliente({ onFeito }: { onFeito: (mensagem: string) => void }) {
+function NovoCliente({ prefeituras, onFeito }: { prefeituras: UseQueryResult<PrefeiturasResposta>; onFeito: (mensagem: string) => void }) {
   const [empresa, setEmpresa] = useState('');
   const [prefeitura, setPrefeitura] = useState('');
+  const [faltou, setFaltou] = useState(false);
   const [usuarios, setUsuarios] = useState('');
   const [vencimento, setVencimento] = useState('');
   const m = useMutation({
@@ -251,16 +264,27 @@ function NovoCliente({ onFeito }: { onFeito: (mensagem: string) => void }) {
   });
   const enviar = (e: FormEvent) => {
     e.preventDefault();
-    m.mutate();
+    setFaltou(!prefeitura);
+    if (prefeitura) m.mutate();
   };
   return (
     <form className="adm__card stack" onSubmit={enviar}>
       <h2 className="adm__sub">Novo cliente</h2>
       {m.isError ? <ErrorNotice error={m.error} /> : null}
       <Field label="Nome da empresa">{(c) => <input {...c} className="input" value={empresa} onChange={(e) => setEmpresa(e.target.value)} required />}</Field>
-      <Field label="Código da prefeitura" hint="O número que aparece na escolha da prefeitura.">
-        {(c) => <input {...c} className="input" value={prefeitura} onChange={(e) => setPrefeitura(e.target.value)} inputMode="numeric" required />}
+      <Field label="Prefeitura" hint="A lista vem do RCC. O código da prefeitura escolhida fica ligado ao cliente." error={faltou && !prefeitura ? 'Escolha a prefeitura' : undefined}>
+        {(c) => (
+          <select {...c} className="input" value={prefeitura} onChange={(e) => setPrefeitura(e.target.value)} disabled={!prefeituras.isSuccess}>
+            <option value="">{prefeituras.isPending ? 'Carregando prefeituras…' : prefeituras.isError ? 'Não foi possível carregar a lista' : 'Escolha a prefeitura'}</option>
+            {(prefeituras.data?.itens ?? []).map((p) => (
+              <option key={p.codigo} value={p.codigo}>
+                {p.nome} ({p.codigo})
+              </option>
+            ))}
+          </select>
+        )}
       </Field>
+      {prefeituras.isError ? <ErrorNotice error={prefeituras.error} onRetry={() => void prefeituras.refetch()} retrying={prefeituras.isFetching} /> : null}
       <Field label="Usuários do RCC" hint="Separe por vírgula. É o login do RCC, nunca a senha.">
         {(c) => <input {...c} className="input" value={usuarios} onChange={(e) => setUsuarios(e.target.value)} autoCapitalize="none" required />}
       </Field>

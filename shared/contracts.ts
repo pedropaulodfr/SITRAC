@@ -34,7 +34,8 @@ const textoObrigatorio = (max: number, msg: string) => z.string().trim().min(1, 
 const inteiroPositivo = (msg: string) => z.number({ error: msg }).int(msg).positive(msg);
 
 export const loginSchema = z.object({
-  cityCode: z.string().refine(isValidCityCode, 'Escolha a prefeitura'),
+  /** Ausente = o servidor descobre a prefeitura pelo usuário (assinaturas ligadas); com várias, pede para escolher. */
+  cityCode: z.string().refine(isValidCityCode, 'Escolha a prefeitura').optional(),
   username: textoObrigatorio(80, 'Informe o usuário'),
   password: z.string().min(1, 'Informe a senha').max(128, 'Senha muito longa'),
 });
@@ -184,6 +185,8 @@ export interface SaudeResposta {
   ok: true;
   versao: string;
   ambiente: AmbienteDTO;
+  /** true = o servidor não sabe a prefeitura de cada login (sem lista de assinaturas): a tela inicial pede para escolher. */
+  escolhePrefeitura: boolean;
 }
 
 export interface SessaoDTO {
@@ -197,6 +200,8 @@ export interface SessaoDTO {
   recursos?: { excluiCtr: boolean };
   /** Pendência na assinatura (a pessoa ainda entra, mas vê um aviso). */
   assinatura?: { situacao: 'aviso'; mensagem: string; vencimento?: string };
+  /** Só no login: o usuário e a senha valem em mais de uma prefeitura; a pessoa escolhe e envia de novo com `cityCode`. */
+  escolherPrefeitura?: PrefeituraDTO[];
   /** Preenchido quando uma sessão foi encerrada porque o acesso do cliente foi suspenso. */
   bloqueio?: ErroApi;
 }

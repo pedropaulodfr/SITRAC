@@ -9,7 +9,7 @@ import { EmitirHubPage } from './pages/emitir-hub';
 import { LoginPage } from './pages/login';
 import { NotFoundPage } from './pages/not-found';
 import { ObrasPage } from './pages/obras';
-import { PrefeituraPage } from './pages/prefeitura';
+import { InicioPage } from './pages/inicio';
 
 // O painel de administração é um pedaço à parte: quem usa o SITRAC no dia a dia nunca baixa esse código.
 const AdminPage = lazy(() => import('./pages/admin/admin').then((m) => ({ default: m.AdminPage })));
@@ -24,7 +24,7 @@ const ContaPage = lazy(() => import('./pages/conta').then((m) => ({ default: m.C
 export function App() {
   return (
     <Routes>
-      <Route path="/" element={<PrefeituraPage />} />
+      <Route path="/" element={<InicioPage />} />
       <Route path="/entrar/:codigo" element={<LoginPage />} />
       <Route path="/admin" element={<Suspense fallback={null}><AdminPage /></Suspense>} />
       <Route element={<AppShell />}>

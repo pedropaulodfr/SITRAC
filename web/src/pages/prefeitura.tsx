@@ -28,13 +28,49 @@ const normalize = (text: string): string =>
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase();
 
-/** Tela 1: escolha da prefeitura. A lista vem do RCC (ListaPrefeituras): nada é fixo no código. */
+export interface EstadoDeEntrada {
+  aviso?: string;
+  from?: string;
+  minutos?: number;
+}
+
+/** Avisos que acompanham a volta ao começo: sessão que terminou, acesso suspenso, saída. */
+export function AvisosDeSessao({ estado }: { estado: EstadoDeEntrada | null | undefined }) {
+  const aviso = estado?.aviso;
+  return (
+    <>
+        {aviso === 'sessao-expirada' ? (
+          <Notice kind="info" title="Sua sessão terminou">
+            Por segurança, o acesso vale por algumas horas e termina depois de um tempo parado. Entre de novo.
+          </Notice>
+        ) : null}
+        {aviso === 'assinatura' ? (
+          <Notice kind="warn" title="Acesso ao SITRAC suspenso">
+            A assinatura da sua empresa está suspensa ou não foi encontrada. Fale com o SITRAC pelo e-mail sitracgestao@gmail.com para regularizar. Seus dados no RCC não foram alterados.
+          </Notice>
+        ) : null}
+        {aviso === 'saiu' ? (
+          <Notice kind="success" title="Você saiu do SITRAC">
+            Sua senha foi apagada da sessão.
+          </Notice>
+        ) : null}
+        {aviso === 'saiu-sem-confirmar' ? (
+          <Notice kind="warn" title="Não deu para confirmar a saída">
+            O SITRAC não conseguiu avisar o servidor de que você saiu. A sua sessão pode continuar aberta e só termina sozinha depois de{' '}
+            {estado?.minutos ? `${estado.minutos} minutos` : 'um tempo'} sem uso. Se este aparelho é de uso compartilhado, entre de novo quando a conexão voltar e saia outra vez.
+          </Notice>
+        ) : null}
+
+    </>
+  );
+}
+
+/** Tela 1 (só sem lista de assinaturas): escolha da prefeitura. A lista vem do RCC (ListaPrefeituras): nada é fixo no código. */
 export function PrefeituraPage() {
   useTitle('Escolha a prefeitura');
   const query = usePrefeituras();
   const location = useLocation();
-  const estado = location.state as { aviso?: string; from?: string; minutos?: number } | null;
-  const aviso = estado?.aviso;
+  const estado = location.state as EstadoDeEntrada | null;
   // link direto para uma tela interna: depois do login a pessoa volta para ela
   const levar = estado?.from ? { from: estado.from } : undefined;
   const [busca, setBusca] = useState('');
@@ -63,27 +99,7 @@ export function PrefeituraPage() {
           <p className="page-sub">Em qual prefeitura a sua empresa tem cadastro no RCC? Depois você entra com o mesmo usuário e senha que já usa lá.</p>
         </div>
 
-        {aviso === 'sessao-expirada' ? (
-          <Notice kind="info" title="Sua sessão terminou">
-            Por segurança, o acesso vale por algumas horas e termina depois de um tempo parado. Escolha a prefeitura e entre de novo.
-          </Notice>
-        ) : null}
-        {aviso === 'assinatura' ? (
-          <Notice kind="warn" title="Acesso ao SITRAC suspenso">
-            A assinatura da sua empresa está suspensa ou não foi encontrada. Fale com o SITRAC pelo e-mail sitracgestao@gmail.com para regularizar. Seus dados no RCC não foram alterados.
-          </Notice>
-        ) : null}
-        {aviso === 'saiu' ? (
-          <Notice kind="success" title="Você saiu do SITRAC">
-            Sua senha foi apagada da sessão.
-          </Notice>
-        ) : null}
-        {aviso === 'saiu-sem-confirmar' ? (
-          <Notice kind="warn" title="Não deu para confirmar a saída">
-            O SITRAC não conseguiu avisar o servidor de que você saiu. A sua sessão pode continuar aberta e só termina sozinha depois de{' '}
-            {estado?.minutos ? `${estado.minutos} minutos` : 'um tempo'} sem uso. Se este aparelho é de uso compartilhado, entre de novo quando a conexão voltar e saia outra vez.
-          </Notice>
-        ) : null}
+        <AvisosDeSessao estado={estado} />
 
         {query.isPending ? (
           <div className="stack" role="status" aria-label="Carregando prefeituras">
@@ -106,7 +122,7 @@ export function PrefeituraPage() {
               {(control) => (
                 <div style={{ position: 'relative' }}>
                   <Search size={18} aria-hidden="true" style={{ position: 'absolute', left: 14, top: 14, color: 'var(--ink-3)' }} />
-                  <input {...control} className="input" style={{ paddingLeft: '2.5rem' }} type="search" autoComplete="off" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Ex.: Curitiba" />
+                  <input {...control} className="input" style={{ paddingLeft: '2.5rem' }} type="search" autoComplete="off" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Ex.: São Paulo" />
                 </div>
               )}
             </Field>

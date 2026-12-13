@@ -5,7 +5,7 @@
  * tentativas; (3) cookie de sessão HttpOnly/SameSite=Strict, curto; (4) Origin + token CSRF em tudo que altera; (5) auditoria.
  * Não passa pelo RCC e não enxerga CTRs: só a lista de clientes.
  */
-import type { AdminAuditoriaDTO, AdminClienteDTO, AdminClientesResposta, AdminSessaoDTO, AssinaturaEfetiva } from '@shared/contracts';
+import type { AdminAuditoriaDTO, AdminClienteDTO, AdminClientesResposta, AdminSessaoDTO, AssinaturaEfetiva, PrefeiturasResposta } from '@shared/contracts';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { SITUACOES, type Cliente } from '../assinaturas/assinaturas';
@@ -15,6 +15,7 @@ import { conferirSenha, HASH_FALSO } from '../auth/password';
 import { conferirTotp } from '../auth/totp';
 import type { AppContext } from '../context';
 import { AppError, appError } from '../http/errors';
+import { listarPrefeituras } from '../routes/sessao';
 import { Auditoria } from './auditoria';
 
 const IDLE_MS = 15 * 60_000;
@@ -190,6 +191,12 @@ export function adminRoutes(app: FastifyInstance, context: AppContext): void {
     return { itens: assinaturas.listar().map(dto), carenciaDias: config.assinaturas.carenciaDias };
   });
 
+  /** Prefeituras do RCC (ListaPrefeituras): o painel escolhe de uma lista, não digita código. */
+  app.get('/admin/api/prefeituras', async (request): Promise<PrefeiturasResposta> => {
+    exigir(request);
+    return listarPrefeituras(context);
+  });
+
   app.get('/admin/api/auditoria', async (request): Promise<{ itens: AdminAuditoriaDTO[] }> => {
     exigir(request);
     return { itens: auditoria.recentes(200) };
@@ -198,6 +205,10 @@ export function adminRoutes(app: FastifyInstance, context: AppContext): void {
   app.post('/admin/api/clientes/adicionar', async (request) => {
     const s = exigir(request);
     const b = adicionarSchema.parse(request.body);
+    // O código tem que existir no RCC. Se a lista do RCC não puder ser lida agora, não dá para conferir: recusa em vez de gravar um código às cegas.
+    const lista = await listarPrefeituras(context).catch(() => undefined);
+    if (!lista) throw appError(503, 'indisponivel', 'Não foi possível conferir a prefeitura', 'O RCC não respondeu a lista de prefeituras.', { orientacao: 'Tente de novo em alguns instantes.' });
+    if (!lista.itens.some((p) => p.codigo === b.prefeitura)) throw appError(422, 'validacao', 'Prefeitura não encontrada', 'Escolha uma prefeitura da lista.', { campos: { prefeitura: 'Escolha uma prefeitura da lista' } });
     alterar((clientes) => {
       clientes.push({
         empresa: b.empresa,

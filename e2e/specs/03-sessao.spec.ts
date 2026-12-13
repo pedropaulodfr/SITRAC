@@ -74,6 +74,20 @@ test('a sessão termina no meio do uso: aviso claro e, ao entrar de novo, volta 
   await expect(page.getByRole('heading', { level: 1, name: 'CTRs' })).toBeVisible();
 });
 
+test('a sessão acaba em silêncio: ao voltar para a aba a tela sai de cena sozinha, sem precisar clicar em nada', async ({ page }) => {
+  await entrarPelaApi(page);
+  await page.goto('/ctrs?situacao=01');
+  await expect(page.getByRole('button', { name: 'Em obra' })).toHaveAttribute('aria-pressed', 'true');
+
+  // o servidor passa a não reconhecer a sessão (reinício, expiração): o navegador perde o cookie
+  await page.context().clearCookies();
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange', { bubbles: true })));
+
+  await expect(page.getByText('Sua sessão terminou')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Em obra' })).toHaveCount(0);
+  await expect(page).toHaveURL(/\/$/);
+});
+
 test('isolamento: a conta de outra empresa não enxerga as CTRs da primeira', async ({ page }) => {
   await entrarPelaApi(page, OUTRA_CONTA);
 
