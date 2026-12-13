@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { usePrefeituras } from '../api/hooks';
 import { Brand, SimulatedBanner } from '../components/shell';
+import { TemaToggle } from '../components/tema';
 import { ErrorNotice, Field, Notice, Skeleton } from '../components/ui';
 import { useTitle } from '../lib/title';
 
@@ -89,6 +90,7 @@ export function PrefeituraPage() {
         <SimulatedBanner />
         <div className="entry__top">
           <Brand />
+          <TemaToggle />
         </div>
       </div>
       <main className="entry__main" id="conteudo" tabIndex={-1}>

@@ -245,3 +245,43 @@ describe('segundo fator (TOTP)', () => {
     await expect(makeHarness({ ASSINATURAS_ARQUIVO: arquivo, ADMIN_ATIVO: 'true', ADMIN_CREDENCIAIS: `ana:${hash}`, ADMIN_TOTP: `bia:${gerarSegredoTotp()}` })).rejects.toThrow(/ADMIN_TOTP/);
   });
 });
+
+describe('e-mail do cliente e histórico paginado', () => {
+  it('o e-mail é opcional ao cadastrar, é validado e pode ser definido e removido depois', async () => {
+    const { app } = await subir();
+    const { cookie, csrf } = await entrarAdmin(app);
+    const p = (url: string, body: unknown) => post(app, cookie!, csrf, `/admin/api/clientes/${url}`, body);
+    const lista = async () => (await get(app, cookie!, '/admin/api/clientes')).json().itens as { empresa: string; email?: string }[];
+
+    expect((await p('adicionar', { empresa: 'Sem Email', prefeitura: '97', usuarios: ['a1'], email: '' })).statusCode).toBe(200);
+    expect((await lista()).find((c) => c.empresa === 'Sem Email')?.email).toBeUndefined();
+    expect((await p('adicionar', { empresa: 'Com Email', prefeitura: '97', usuarios: ['a2'], email: 'contato@exemplo.com.br' })).statusCode).toBe(200);
+    expect((await lista()).find((c) => c.empresa === 'Com Email')?.email).toBe('contato@exemplo.com.br');
+    expect((await p('adicionar', { empresa: 'Ruim', prefeitura: '97', usuarios: ['a3'], email: 'isso-nao-e-email' })).statusCode).toBe(422);
+
+    expect((await p('email', { empresa: 'Sem Email', email: 'novo@exemplo.com.br' })).statusCode).toBe(200);
+    expect((await lista()).find((c) => c.empresa === 'Sem Email')?.email).toBe('novo@exemplo.com.br');
+    expect((await p('email', { empresa: 'Sem Email', email: 'xx' })).statusCode).toBe(422);
+    expect((await p('email', { empresa: 'Sem Email', email: '' })).statusCode).toBe(200);
+    expect((await lista()).find((c) => c.empresa === 'Sem Email')?.email).toBeUndefined();
+    expect((await p('email', { empresa: 'Inexistente', email: 'a@b.co' })).statusCode).toBe(404);
+
+    // o e-mail em si não vai para o histórico
+    const log = JSON.stringify((await get(app, cookie!, '/admin/api/auditoria?porPagina=50')).json().itens);
+    expect(log).not.toContain('novo@exemplo.com.br');
+    expect(log).toContain('"acao":"email"');
+  });
+
+  it('o histórico vem em páginas, do mais novo para o mais antigo', async () => {
+    const { app } = await subir({ ASSINATURAS_AUDITORIA: path.join(dir, 'aud.jsonl') });
+    const { cookie, csrf } = await entrarAdmin(app);
+    for (let i = 0; i < 12; i++) await post(app, cookie!, csrf, '/admin/api/clientes/situacao', { empresa: 'Empresa Y', situacao: i % 2 ? 'ativa' : 'aviso' });
+    const p1 = (await get(app, cookie!, '/admin/api/auditoria?pagina=1&porPagina=10')).json();
+    const p2 = (await get(app, cookie!, '/admin/api/auditoria?pagina=2&porPagina=10')).json();
+    expect(p1.total).toBe(13); // login + 12 alterações
+    expect(p1.itens).toHaveLength(10);
+    expect(p2.itens).toHaveLength(3);
+    expect(p2.itens.at(-1).acao).toBe('login');
+    expect((await get(app, cookie!, '/admin/api/auditoria?porPagina=500')).statusCode).toBe(422);
+  });
+});

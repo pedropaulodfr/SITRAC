@@ -5,6 +5,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { isApiError } from '../api/client';
 import { usePrefeituras } from '../api/hooks';
 import { Brand, SimulatedBanner } from '../components/shell';
+import { TemaToggle } from '../components/tema';
 import { BackLink, Button, ErrorNotice, Field, Notice } from '../components/ui';
 import { useTitle } from '../lib/title';
 import { useSession } from '../state/session';
@@ -97,6 +98,7 @@ export function LoginPage() {
         <SimulatedBanner />
         <div className="entry__top">
           <Brand />
+          <TemaToggle />
         </div>
       </div>
       <main className="entry__main" id="conteudo" tabIndex={-1}>

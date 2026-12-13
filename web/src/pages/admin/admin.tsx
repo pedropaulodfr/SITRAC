@@ -1,7 +1,8 @@
 import type { AdminClienteDTO, AdminSessaoDTO, AssinaturaEfetiva, AssinaturaSituacao, PrefeiturasResposta } from '@shared/contracts';
 import { useMutation, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
-import { LogOut, Plus, ShieldCheck } from 'lucide-react';
+import { ChevronLeft, ChevronRight, LogOut, Plus, ShieldCheck } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
+import { keepPreviousData } from '@tanstack/react-query';
 import { admin, aoPerderSessaoAdmin } from '../../api/admin';
 import { Brand } from '../../components/shell';
 import { Button, ErrorNotice, Field, Notice } from '../../components/ui';
@@ -84,7 +85,6 @@ function Login({ onEntrou }: { onEntrou: () => void }) {
 function Painel({ usuario }: { usuario: string }) {
   const client = useQueryClient();
   const clientes = useQuery({ queryKey: ['admin', 'clientes'], queryFn: admin.clientes, refetchInterval: 60_000 });
-  const auditoria = useQuery({ queryKey: ['admin', 'auditoria'], queryFn: admin.auditoria });
   // As prefeituras vêm do RCC (ListaPrefeituras): o cadastro escolhe numa lista, nunca digita o código.
   const prefeituras = useQuery({ queryKey: ['admin', 'prefeituras'], queryFn: admin.prefeituras, staleTime: 10 * 60_000 });
   const nomes = new Map((prefeituras.data?.itens ?? []).map((p) => [p.codigo, p.nome]));
@@ -149,28 +149,61 @@ function Painel({ usuario }: { usuario: string }) {
         </ul>
         {clientes.isSuccess && itens.length === 0 ? <p className="page-sub">Nenhum cliente encontrado.</p> : null}
 
-        <section aria-labelledby="hist">
-          <h2 id="hist" className="adm__sub">Histórico recente</h2>
-          <ul className="adm__hist">
-            {(auditoria.data?.itens ?? []).slice(0, 30).map((i, n) => (
-              <li key={n}>
-                <time dateTime={i.em}>{new Date(i.em).toLocaleString('pt-BR')}</time> · <strong>{i.admin}</strong> · {i.acao}
-                {i.empresa ? ` · ${i.empresa}` : ''}
-                {i.detalhe ? ` (${i.detalhe})` : ''}
-              </li>
-            ))}
-          </ul>
-        </section>
+        <Historico />
       </main>
     </div>
+  );
+}
+
+const POR_PAGINA = 10;
+
+/** Histórico das alterações do painel: um cartão que abre e fecha, com páginas de 10 registros. */
+function Historico() {
+  const [aberto, setAberto] = useState(false);
+  const [pagina, setPagina] = useState(1);
+  const q = useQuery({ queryKey: ['admin', 'auditoria', pagina], queryFn: () => admin.auditoria(pagina, POR_PAGINA), enabled: aberto, placeholderData: keepPreviousData });
+  const total = q.data?.total ?? 0;
+  const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
+  return (
+    <details className="adm__card adm__historico" onToggle={(e) => setAberto(e.currentTarget.open)}>
+      <summary>
+        <h2 className="adm__sub">Histórico recente</h2>
+      </summary>
+      {q.isError ? <ErrorNotice error={q.error} onRetry={() => void q.refetch()} retrying={q.isFetching} /> : null}
+      {q.isPending && aberto ? <p className="adm__meta">Carregando…</p> : null}
+      {q.data && total === 0 ? <p className="adm__meta">Ainda não há registros.</p> : null}
+      <ul className="adm__hist">
+        {(q.data?.itens ?? []).map((i, n) => (
+          <li key={`${i.em}-${n}`}>
+            <time dateTime={i.em}>{new Date(i.em).toLocaleString('pt-BR')}</time> · <strong>{i.admin}</strong> · {i.acao}
+            {i.empresa ? ` · ${i.empresa}` : ''}
+            {i.detalhe ? ` (${i.detalhe})` : ''}
+          </li>
+        ))}
+      </ul>
+      {total > POR_PAGINA ? (
+        <nav className="adm__pag" aria-label="Páginas do histórico">
+          <Button size="sm" variant="secondary" disabled={pagina <= 1} onClick={() => setPagina((p) => p - 1)} aria-label="Página anterior">
+            <ChevronLeft size={18} aria-hidden="true" /> Anterior
+          </Button>
+          <span aria-live="polite">
+            Página {pagina} de {paginas}
+          </span>
+          <Button size="sm" variant="secondary" disabled={pagina >= paginas} onClick={() => setPagina((p) => p + 1)} aria-label="Próxima página">
+            Próxima <ChevronRight size={18} aria-hidden="true" />
+          </Button>
+        </nav>
+      ) : null}
+    </details>
   );
 }
 
 function Linha({ c, nomePrefeitura, carencia, onFeito }: { c: AdminClienteDTO; nomePrefeitura: string | undefined; carencia: number; onFeito: (mensagem: string) => void }) {
   const [venc, setVenc] = useState(c.vencimento ?? '');
   const [novoUsuario, setNovoUsuario] = useState('');
+  const [mail, setMail] = useState(c.email ?? '');
   const m = useMutation({
-    mutationFn: (v: { rota: 'situacao' | 'vencimento' | 'usuarios' | 'remover'; corpo: Record<string, unknown>; ok: string }) => admin.acao(v.rota, { empresa: c.empresa, ...v.corpo }),
+    mutationFn: (v: { rota: 'situacao' | 'vencimento' | 'usuarios' | 'email' | 'remover'; corpo: Record<string, unknown>; ok: string }) => admin.acao(v.rota, { empresa: c.empresa, ...v.corpo }),
     onSuccess: (_r, v) => onFeito(`${c.empresa}: ${v.ok}`),
   });
   const situacao = (s: AssinaturaSituacao, ok: string, pergunta?: string) => {
@@ -187,6 +220,7 @@ function Linha({ c, nomePrefeitura, carencia, onFeito }: { c: AdminClienteDTO; n
         <span className={`adm__tag adm__tag--${c.efetiva}`}>{ROTULO[c.efetiva]}</span>
       </div>
       <div className="adm__meta">Usuários do RCC: {c.usuarios.join(', ')}</div>
+      {c.email ? <div className="adm__meta">E-mail: {c.email}</div> : null}
       {c.efetiva === 'vencida' ? <div className="adm__meta">Passou do vencimento e da carência de {carencia} dias: bloqueada automaticamente.</div> : null}
       {m.isError ? <ErrorNotice error={m.error} /> : null}
       <div className="adm__acoes">
@@ -214,6 +248,12 @@ function Linha({ c, nomePrefeitura, carencia, onFeito }: { c: AdminClienteDTO; n
           </Field>
           <Button size="sm" variant="secondary" loading={m.isPending} onClick={() => m.mutate({ rota: 'vencimento', corpo: { vencimento: venc || null }, ok: 'vencimento atualizado.' })}>
             Salvar vencimento
+          </Button>
+          <Field label="E-mail do cliente" hint="Em branco = sem e-mail.">
+            {(f) => <input {...f} className="input" type="email" inputMode="email" autoCapitalize="none" value={mail} onChange={(e) => setMail(e.target.value)} />}
+          </Field>
+          <Button size="sm" variant="secondary" loading={m.isPending} onClick={() => m.mutate({ rota: 'email', corpo: { email: mail.trim() || null }, ok: 'e-mail atualizado.' })}>
+            Salvar e-mail
           </Button>
           <Field label="Adicionar usuário do RCC">
             {(f) => <input {...f} className="input" value={novoUsuario} onChange={(e) => setNovoUsuario(e.target.value)} autoCapitalize="none" />}
@@ -252,6 +292,7 @@ function NovoCliente({ prefeituras, onFeito }: { prefeituras: UseQueryResult<Pre
   const [faltou, setFaltou] = useState(false);
   const [usuarios, setUsuarios] = useState('');
   const [vencimento, setVencimento] = useState('');
+  const [email, setEmail] = useState('');
   const m = useMutation({
     mutationFn: () =>
       admin.acao('adicionar', {
@@ -259,6 +300,7 @@ function NovoCliente({ prefeituras, onFeito }: { prefeituras: UseQueryResult<Pre
         prefeitura: prefeitura.trim(),
         usuarios: usuarios.split(/[,\n;]/).map((u) => u.trim()).filter(Boolean),
         ...(vencimento ? { vencimento } : {}),
+        ...(email.trim() ? { email: email.trim() } : {}),
       }),
     onSuccess: () => onFeito(`${empresa.trim()}: cliente adicionado.`),
   });
@@ -287,6 +329,9 @@ function NovoCliente({ prefeituras, onFeito }: { prefeituras: UseQueryResult<Pre
       {prefeituras.isError ? <ErrorNotice error={prefeituras.error} onRetry={() => void prefeituras.refetch()} retrying={prefeituras.isFetching} /> : null}
       <Field label="Usuários do RCC" hint="Separe por vírgula. É o login do RCC, nunca a senha.">
         {(c) => <input {...c} className="input" value={usuarios} onChange={(e) => setUsuarios(e.target.value)} autoCapitalize="none" required />}
+      </Field>
+      <Field label="E-mail do cliente" optional>
+        {(c) => <input {...c} className="input" type="email" inputMode="email" autoCapitalize="none" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} />}
       </Field>
       <Field label="Vencimento" optional>
         {(c) => <input {...c} className="input" type="date" value={vencimento} onChange={(e) => setVencimento(e.target.value)} />}

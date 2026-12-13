@@ -167,7 +167,7 @@
   }
   @media (hover: hover) and (pointer: fine) {
   .app-nav a:hover {
-      background: rgba(255, 255, 255, 0.7);
+      background: var(--nav-hover);
     }
 }
   .app-nav a[aria-current='page'] {

@@ -137,7 +137,7 @@ svg {
 }
 
 ::selection {
-  background: #bfe6df;
+  background: var(--select-bg);
   color: var(--ink);
 }
 
@@ -174,7 +174,7 @@ code,
   align-items: center;
   min-height: 2.75rem; /* 44 px, como todo alvo de toque, também quando aparece com teclado externo */
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink);
   padding: 0 var(--s-4);
   border-radius: var(--r);
   text-decoration: none;

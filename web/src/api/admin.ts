@@ -64,6 +64,6 @@ export const admin = {
   },
   prefeituras: () => chamar<PrefeiturasResposta>('/prefeituras'),
   clientes: () => chamar<AdminClientesResposta>('/clientes'),
-  auditoria: () => chamar<{ itens: AdminAuditoriaDTO[] }>('/auditoria'),
-  acao: (rota: 'adicionar' | 'situacao' | 'vencimento' | 'usuarios' | 'remover', corpo: unknown) => chamar<{ ok: true }>(`/clientes/${rota}`, 'POST', corpo),
+  auditoria: (pagina: number, porPagina = 10) => chamar<{ itens: AdminAuditoriaDTO[]; total: number; pagina: number; porPagina: number }>(`/auditoria?pagina=${pagina}&porPagina=${porPagina}`),
+  acao: (rota: 'adicionar' | 'situacao' | 'vencimento' | 'usuarios' | 'email' | 'remover', corpo: unknown) => chamar<{ ok: true }>(`/clientes/${rota}`, 'POST', corpo),
 };

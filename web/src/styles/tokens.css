@@ -33,6 +33,19 @@
   --brand-ink: #ffffff;
   --brand-soft: #d6ede9;
   --focus: #1a56db;
+  --on-ink: #ffffff;
+  --danger-ink: #ffffff;
+  --hover-row: #f6fbfa;
+  --invalid-bg: #fffafa;
+  --select-bg: #bfe6df;
+  --info-line: #8cc2e6;
+  --error-line: #e8958d;
+  --error-ink: #7a1810;
+  --ok-line: #86c79a;
+  --unsure-line: #c98a00;
+  --unsure-ink: #5c3700;
+  --shimmer: #f4f9f8;
+  --nav-hover: rgba(255, 255, 255, 0.7);
 
   /* feedback */
   --danger: #b42318;
@@ -98,4 +111,65 @@
   --header-h: 3.75rem;
   --tabbar-h: 4.25rem;
   --nav-w: 15.5rem;
+}
+
+/* Modo escuro (escolhido no botão do cabeçalho; o padrão é o claro). Mesmos nomes, outros valores. */
+:root[data-tema='escuro'] {
+  color-scheme: dark;
+  --bg: #0d1a19;
+  --surface: #152826;
+  --surface-2: #1e3633;
+  --ink: #e6f1ef;
+  --ink-2: #b6cdc9;
+  --ink-3: #94b1ac;
+  --line: #2b4743;
+  --line-strong: #6a908a;
+
+  --brand: #2bb8a8;
+  --brand-hover: #4fd0c1;
+  --brand-press: #73ddd0;
+  --brand-ink: #04211e;
+  --brand-soft: #12403b;
+  --focus: #8ab4ff;
+  --on-ink: #0d1a19;
+  --danger-ink: #2b0a08;
+  --hover-row: #1a302d;
+  --invalid-bg: #2a1716;
+  --select-bg: #1f5a53;
+  --info-line: #2f6f93;
+  --error-line: #a8544d;
+  --error-ink: #fbb6b0;
+  --ok-line: #3f8a58;
+  --unsure-line: #c98a00;
+  --unsure-ink: #fde29b;
+  --shimmer: #284643;
+  --nav-hover: rgba(255, 255, 255, 0.07);
+
+  --danger: #f87171;
+  --danger-hover: #fca5a5;
+  --danger-soft: #3a1815;
+  --warn-ink: #fcd34d;
+  --warn-soft: #382b08;
+  --warn-line: #a37a15;
+  --ok-ink: #86efac;
+  --ok-soft: #12321f;
+  --info-ink: #8fd0f5;
+  --info-soft: #102d42;
+
+  --st-pending-bg: #3d3009;
+  --st-pending-fg: #fcd34d;
+  --st-site-bg: #11334a;
+  --st-site-fg: #93d2f7;
+  --st-transit-bg: #0f3a40;
+  --st-transit-fg: #8fe0ea;
+  --st-done-bg: #12361f;
+  --st-done-fg: #8cefae;
+  --st-warn-bg: #44250e;
+  --st-warn-fg: #ffba8a;
+  --st-unfit-bg: #382a1a;
+  --st-unfit-fg: #e8c9a1;
+  --st-refused-bg: #421a17;
+  --st-refused-fg: #ffb4ae;
+
+  --shadow-pop: 0 2px 4px rgba(0, 0, 0, 0.4), 0 10px 24px rgba(0, 0, 0, 0.5);
 }

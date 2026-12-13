@@ -3,6 +3,7 @@ import { Suspense, useEffect, type ReactNode } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router';
 import { useSaude } from '../api/hooks';
 import { useSession } from '../state/session';
+import { TemaToggle } from './tema';
 import { Button, SkeletonRows } from './ui';
 
 export function Brand({ to = '/' }: { to?: string }) {
@@ -104,6 +105,7 @@ export function AppShell() {
               </span>
               <span className="who__user">{sessao?.usuario}</span>
             </div>
+            <TemaToggle />
             <Button variant="quiet" size="sm" onClick={() => void sair()} aria-label="Sair do SITRAC">
               <LogOut size={18} aria-hidden="true" />
               <span className="only-wide" style={{ display: undefined }}>

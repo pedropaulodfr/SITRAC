@@ -32,6 +32,8 @@ interface AdminSession {
 
 const dataIso = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'use a data no formato AAAA-MM-DD');
 const texto = z.string().trim().min(1).max(120);
+/** E-mail opcional: vazio vale como não informado. */
+const emailOpcional = z.preprocess((v) => (typeof v === 'string' && v.trim() === '' ? undefined : v), z.string().trim().email('Informe um e-mail válido').max(120).optional());
 const usuarioRcc = z.string().trim().min(1).max(60);
 
 const entrarSchema = z.object({ usuario: z.string().trim().min(1).max(60), senha: z.string().min(1).max(200), codigo: z.string().max(20).optional() });
@@ -43,7 +45,10 @@ const adicionarSchema = z.object({
   situacao: z.enum(SITUACOES).default('ativa'),
   vencimento: dataIso.optional(),
   observacao: z.string().trim().max(300).optional(),
+  email: emailOpcional,
 });
+const emailSchema = z.object({ empresa: texto, email: z.preprocess((v) => (typeof v === 'string' && v.trim() === '' ? null : v), z.string().trim().email('Informe um e-mail válido').max(120).nullable()) });
+const auditoriaQuery = z.object({ pagina: z.coerce.number().int().min(1).max(100_000).default(1), porPagina: z.coerce.number().int().min(5).max(50).default(10) });
 const situacaoSchema = z.object({ empresa: texto, situacao: z.enum(SITUACOES) });
 const vencimentoSchema = z.object({ empresa: texto, vencimento: dataIso.nullable() });
 const usuariosSchema = z.object({ empresa: texto, adicionar: z.array(usuarioRcc).max(20).default([]), remover: z.array(usuarioRcc).max(20).default([]) });
@@ -108,6 +113,7 @@ export function adminRoutes(app: FastifyInstance, context: AppContext): void {
     efetiva: efetiva(c),
     ...(c.vencimento ? { vencimento: c.vencimento } : {}),
     ...(c.observacao ? { observacao: c.observacao } : {}),
+    ...(c.email ? { email: c.email } : {}),
   });
   const sessaoDto = (s: AdminSession): AdminSessaoDTO => ({
     autenticado: true,
@@ -197,9 +203,11 @@ export function adminRoutes(app: FastifyInstance, context: AppContext): void {
     return listarPrefeituras(context);
   });
 
-  app.get('/admin/api/auditoria', async (request): Promise<{ itens: AdminAuditoriaDTO[] }> => {
+  app.get('/admin/api/auditoria', async (request): Promise<{ itens: AdminAuditoriaDTO[]; total: number; pagina: number; porPagina: number }> => {
     exigir(request);
-    return { itens: auditoria.recentes(200) };
+    const q = auditoriaQuery.parse(request.query);
+    const { itens, total } = auditoria.pagina(q.pagina, q.porPagina);
+    return { itens, total, pagina: q.pagina, porPagina: q.porPagina };
   });
 
   app.post('/admin/api/clientes/adicionar', async (request) => {
@@ -217,6 +225,7 @@ export function adminRoutes(app: FastifyInstance, context: AppContext): void {
         situacao: b.situacao,
         ...(b.vencimento ? { vencimento: b.vencimento } : {}),
         ...(b.observacao ? { observacao: b.observacao } : {}),
+        ...(b.email ? { email: b.email } : {}),
       });
     });
     registrar(s, request, 'adicionar', b.empresa, `prefeitura ${b.prefeitura}, ${b.usuarios.length} usuário(s), ${b.situacao}`);
@@ -260,6 +269,18 @@ export function adminRoutes(app: FastifyInstance, context: AppContext): void {
       for (const u of b.adicionar) if (!c.usuarios.some((x) => x.toLowerCase() === u.toLowerCase())) c.usuarios.push(u);
     });
     registrar(s, request, 'usuarios', b.empresa, `+${b.adicionar.length} −${b.remover.length}`);
+    return { ok: true as const };
+  });
+
+  app.post('/admin/api/clientes/email', async (request) => {
+    const s = exigir(request);
+    const b = emailSchema.parse(request.body);
+    alterar((clientes) => {
+      const c = achar(clientes, b.empresa);
+      if (b.email) c.email = b.email;
+      else delete c.email;
+    });
+    registrar(s, request, 'email', b.empresa, b.email ? 'definido' : 'removido'); // o e-mail em si não vai para o histórico
     return { ok: true as const };
   });
 

@@ -50,7 +50,7 @@ const SOLICITA: Record<string, CodeInfo> = {
   '09': info('negocio', 'Tipo GG Inválido', 'Tipo de solicitante inválido', 'Escolha quem pediu a coleta: o gerador ou você, em nome dele.', 'ggTipo'),
   '10': info('negocio', 'Transportador Inativo', 'Transportador inativo no RCC', 'Seu cadastro está inativo. Fale com a prefeitura para regularizar.'),
   '11': info('negocio', 'Classe Inativa ou Inválida', 'Tipo de resíduo inválido', 'Escolha outro tipo de resíduo na lista.', 'residuos'),
-  '12': info('negocio', 'Volume enviado está acima da capacidade da caçamba', 'Volume maior que a caçamba', 'Diminua o volume ou escolha um veículo com mais capacidade.', 'residuos'),
+  '12': info('negocio', 'Volume enviado está acima da capacidade da caçamba', 'Volume maior que a caçamba', 'Diminua o volume ou escolha um equipamento com mais capacidade.', 'residuos'),
   '13': info('negocio', 'CPF ou CNPJ do Gerador Inválido', 'CPF ou CNPJ do gerador inválido', 'Confira os números do CPF ou do CNPJ.', 'gerador.documento'),
   '14': info('negocio', 'Classificação Inativa ou Inválida', 'Classificação inválida', 'Escolha outra classificação na lista.', 'classificacao'),
   '15': info('negocio', "Reveja os dados 'Classe' e 'Volume'", 'Resíduos e volumes não conferem', 'Confira cada tipo de resíduo e o seu volume.', 'residuos'),

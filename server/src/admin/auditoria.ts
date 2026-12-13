@@ -23,6 +23,12 @@ export class Auditoria {
     appendFileSync(this.arquivo, linha, 'utf8');
   }
 
+  /** Uma página do histórico, do mais novo para o mais antigo. */
+  pagina(pagina: number, porPagina: number): { itens: RegistroAuditoria[]; total: number } {
+    const todos = this.recentes(Number.MAX_SAFE_INTEGER);
+    return { itens: todos.slice((pagina - 1) * porPagina, pagina * porPagina), total: todos.length };
+  }
+
   recentes(max = 200): RegistroAuditoria[] {
     if (!this.arquivo || !existsSync(this.arquivo)) return [];
     const linhas = readFileSync(this.arquivo, 'utf8').split('\n').filter(Boolean).slice(-max);

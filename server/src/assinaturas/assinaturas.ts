@@ -27,6 +27,8 @@ export const clienteSchema = z.object({
   situacao: z.enum(SITUACOES),
   vencimento: dataIso.optional(),
   observacao: z.string().optional(),
+  /** E-mail de contato do cliente (opcional; só para o painel, o login não usa). */
+  email: z.string().trim().email().max(120).optional(),
 });
 export type Cliente = z.infer<typeof clienteSchema>;
 

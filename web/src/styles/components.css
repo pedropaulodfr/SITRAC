@@ -72,12 +72,12 @@
 
 .btn--danger {
   background: var(--danger);
-  color: #fff;
+  color: var(--danger-ink);
 }
 @media (hover: hover) and (pointer: fine) {
   .btn--danger:hover:not(:disabled):not([aria-disabled='true']) {
     background: var(--danger-hover);
-    color: #fff;
+    color: var(--danger-ink);
   }
 }
 
@@ -190,7 +190,7 @@
 .select[aria-invalid='true'],
 .textarea[aria-invalid='true'] {
   border-color: var(--danger);
-  background: #fffafa;
+  background: var(--invalid-bg);
 }
 .input--data {
   font-family: var(--font-data);
@@ -431,7 +431,7 @@
 }
 .notice--info {
   background: var(--info-soft);
-  border-color: #8cc2e6;
+  border-color: var(--info-line);
   color: var(--info-ink);
 }
 .notice--warn {
@@ -441,19 +441,19 @@
 }
 .notice--error {
   background: var(--danger-soft);
-  border-color: #e8958d;
-  color: #7a1810;
+  border-color: var(--error-line);
+  color: var(--error-ink);
 }
 .notice--success {
   background: var(--ok-soft);
-  border-color: #86c79a;
+  border-color: var(--ok-line);
   color: var(--ok-ink);
 }
 .notice--uncertain {
   background: var(--warn-soft);
-  border-color: #c98a00;
+  border-color: var(--unsure-line);
   border-width: 2px;
-  color: #5c3700;
+  color: var(--unsure-ink);
 }
 
 /* ================================================================ carregando e vazio */
@@ -461,7 +461,7 @@
 .skeleton {
   display: block;
   border-radius: var(--r-sm);
-  background: linear-gradient(90deg, var(--surface-2) 0%, #f4f9f8 50%, var(--surface-2) 100%);
+  background: linear-gradient(90deg, var(--surface-2) 0%, var(--shimmer) 50%, var(--surface-2) 100%);
   background-size: 200% 100%;
   animation: shimmer 1.4s ease-in-out infinite;
 }
@@ -529,7 +529,7 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .table tbody tr:hover {
-    background: #f6fbfa;
+    background: var(--hover-row);
   }
 }
 .table tbody tr:last-child td {
@@ -596,7 +596,7 @@ a.ctr-number {
 }
 @media (hover: hover) and (pointer: fine) {
   a.card-row:hover {
-    background: #f6fbfa;
+    background: var(--hover-row);
     color: inherit;
   }
 }
@@ -698,7 +698,7 @@ a.ctr-number {
 .filter[aria-pressed='true'] {
   background: var(--ink);
   border-color: var(--ink);
-  color: #fff;
+  color: var(--on-ink);
 }
 
 /* ================================================================ placa pintada (identidade) */
@@ -709,7 +709,7 @@ a.ctr-number {
   gap: var(--s-3);
   padding: 0.1rem 0.9rem 0.2rem;
   background: var(--ink);
-  color: #f6fbfa;
+  color: var(--on-ink);
   border-radius: var(--r-sm);
   font-family: var(--font-stencil);
   font-weight: 800;

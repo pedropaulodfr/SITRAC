@@ -67,7 +67,7 @@ const email = z
 export const emitirCtrSchema = z
   .object({
     modo: z.enum(EMISSAO_MODOS),
-    tipoVeiculo: inteiroPositivo('Escolha o tipo de veículo'),
+    tipoVeiculo: inteiroPositivo('Escolha o tipo de equipamento'),
     classificacao: inteiroPositivo('Escolha a classificação'),
     residuos: z.array(residuoSchema).min(1, 'Adicione ao menos um resíduo').max(MAX_RESIDUOS_POR_CTR),
     /** 0 = o gerador é o requisitante · 1 = o gerador pediu ao transportador, que registrou a CTR. */
@@ -405,6 +405,7 @@ export interface AdminClienteDTO {
   efetiva: AssinaturaEfetiva;
   vencimento?: string;
   observacao?: string;
+  email?: string;
 }
 
 export interface AdminSessaoDTO {
