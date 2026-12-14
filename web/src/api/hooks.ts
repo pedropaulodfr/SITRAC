@@ -4,6 +4,7 @@ import type {
   GrupoDetalheResposta,
   GrupoListaResposta,
   LocalizacaoDTO,
+  MapaResposta,
   MtrListaResposta,
   OperacaoResposta,
   PrefeiturasResposta,
@@ -96,6 +97,18 @@ export const useGrupo = (tipo: TipoAgrupamento, chave: string) =>
 export const useLocalizacaoGrupo = (tipo: TipoAgrupamento, chave: string) =>
   useQuery({ queryKey: ['grupo-local', tipo, chave], queryFn: () => api<LocalizacaoDTO>(`/api/agrupamentos/${tipo}/${encodeURIComponent(chave)}/localizacao`), staleTime: Infinity });
 
+/**
+ * Obras no mapa. Os pontos novos são localizados em segundo plano no servidor (devagar, para não sobrecarregar o serviço de mapas),
+ * então enquanto houver `pendentes` a tela pergunta de novo a cada poucos segundos e o mapa vai enchendo.
+ */
+export const useMapa = (situacao: CtrStatusCode | 'todas') =>
+  useQuery({
+    queryKey: ['mapa', situacao],
+    queryFn: () => api<MapaResposta>(`/api/mapa?situacao=${situacao}${fresh(false)}`),
+    placeholderData: keepPreviousData,
+    refetchInterval: (query) => ((query.state.data?.pendentes ?? 0) > 0 ? 3_000 : false),
+  });
+
 export const useObras = () => useQuery({ queryKey: ['obras'], queryFn: () => api<MtrListaResposta>(`/api/obras${fresh(true)}`) });
 
 /** Escrita no RCC. Depois de um sucesso, tudo que era operacional é lido de novo. */
@@ -104,7 +117,7 @@ export function useOperacao(path: string) {
   return useMutation({
     mutationFn: (args: { body: unknown; key: string }) => api<OperacaoResposta>(path, { method: 'POST', body: args.body, idempotencyKey: args.key }),
     onSuccess: () => {
-      for (const key of ['ctrs', 'resumo', 'ctr', 'obras', 'grupos']) void client.invalidateQueries({ queryKey: [key] });
+      for (const key of ['ctrs', 'resumo', 'ctr', 'obras', 'grupos', 'mapa']) void client.invalidateQueries({ queryKey: [key] });
     },
   });
 }

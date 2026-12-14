@@ -98,6 +98,16 @@ function combina(grupo: GrupoResumoDTO, busca: string | null): boolean {
   return termo.split(' ').every((p) => texto.includes(p) || (/^\d{3,}$/.test(p) && digitos.includes(p)));
 }
 
+/** Cada obra (endereço) com o resumo de CTRs e o endereço de referência. Usado pelo mapa. */
+export function obrasComEndereco(ctrs: CtrDTO[]): Array<{ grupo: GrupoResumoDTO; endereco: EnderecoDTO }> {
+  return [...agrupar('obras', ctrs).entries()].map(([chave, lista]) => {
+    const grupo = resumo('obras', chave, lista);
+    const ordenadas = [...lista].sort(maisRecentePrimeiro);
+    const referencia = ordenadas.find((c) => !vazio(c.obra.rua)) ?? ordenadas[0]!;
+    return { grupo, endereco: referencia.obra };
+  });
+}
+
 export function listarGrupos(tipo: TipoAgrupamento, ctrs: CtrDTO[], busca: string | null, obtidoEm: string): GrupoListaResposta {
   const todos = [...agrupar(tipo, ctrs).entries()].map(([chave, lista]) => resumo(tipo, chave, lista));
   // Mais CTRs primeiro; empate, por nome.

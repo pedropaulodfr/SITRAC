@@ -48,7 +48,7 @@ function useDebounced<T>(value: T, ms: number): T {
 const volumeTexto = (volumes: VolumeDTO[]): string => (volumes.length === 0 ? '—' : volumes.map((v) => formatVolume(v.quantidade, v.unidade)).join(' + '));
 
 /** Quantas CTRs em cada situação. Só as situações com CTR aparecem; cada uma com ícone e texto, nunca só a cor. */
-function ContagemSituacoes({ porSituacao }: { porSituacao: GrupoResumoDTO['porSituacao'] }) {
+export function ContagemSituacoes({ porSituacao }: { porSituacao: GrupoResumoDTO['porSituacao'] }) {
   const itens = CTR_STATUS_CODES.filter((c) => (porSituacao[c] ?? 0) > 0);
   if (itens.length === 0) return null;
   return (

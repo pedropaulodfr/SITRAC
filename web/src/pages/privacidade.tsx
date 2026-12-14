@@ -79,8 +79,8 @@ export function PrivacidadePage() {
                     <td>Execução de contrato (V)</td>
                   </tr>
                   <tr>
-                    <td>Endereço da obra da CTR que você abre (rua, número, bairro e cidade), para mostrar a localização no mapa</td>
-                    <td>Exibir o mapa da obra na tela da CTR</td>
+                    <td>Endereço das obras das CTRs da sua empresa (rua, número, bairro e cidade), para mostrar a localização no mapa da CTR, da obra ou de todas as caçambas</td>
+                    <td>Exibir o mapa da obra e a tela "Caçambas no mapa"</td>
                     <td>Execução de contrato (V)</td>
                   </tr>
                   <tr>
@@ -140,7 +140,7 @@ export function PrivacidadePage() {
                 refazer essas identificações testando números, por isso dizemos "sem número legível", e não "anônimo".
               </li>
               <li>
-                <strong>Localização no mapa:</strong> para cada endereço de obra, guardamos no banco do SITRAC apenas as coordenadas e uma chave embaralhada do endereço, sem o texto do endereço, o número da CTR, nome ou documento. Esse cache serve para não consultar o mesmo endereço mais de uma vez e não tem prazo de validade.
+                <strong>Localização no mapa:</strong> para cada endereço de obra, guardamos no banco do SITRAC apenas as coordenadas e uma chave embaralhada do endereço, sem o texto do endereço, o número da CTR, nome ou documento. Esse cache serve para não consultar o mesmo endereço mais de uma vez e não tem prazo de validade. Na tela "Caçambas no mapa", as coordenadas já descobertas também ficam, só por um tempo, na memória do servidor (sem o texto do endereço) e somem quando ele reinicia.
               </li>
               <li>
                 <strong>Dados de clientes</strong> (empresa, usuários vinculados, situação da assinatura e e-mail de contato): enquanto durar o contrato e depois dele
@@ -175,7 +175,7 @@ export function PrivacidadePage() {
                 <strong>Neon (banco de CEPs) e ViaCEP:</strong> consultamos e guardamos apenas endereços públicos por CEP. Nenhum dado seu é enviado a eles. O banco de CEPs fica no Brasil (São Paulo).
               </li>
               <li>
-                <strong>OpenStreetMap (mapa da obra):</strong> o servidor do SITRAC envia o endereço da obra (sem o número da CTR e sem qualquer dado seu) ao Nominatim, o buscador do OpenStreetMap, para descobrir o ponto no mapa. Já as imagens do mapa são baixadas pelo seu navegador diretamente do servidor de mapas do OpenStreetMap, que por isso recebe o seu endereço de rede (IP) e a região que você está vendo. O OpenStreetMap é mantido por uma fundação do Reino Unido e tem a própria política de privacidade. Veja o item 6.
+                <strong>OpenStreetMap (mapas):</strong> o servidor do SITRAC envia o endereço da obra (sem o número da CTR e sem qualquer dado seu) ao Nominatim, o buscador do OpenStreetMap, para descobrir o ponto no mapa. Ao abrir a tela "Caçambas no mapa", isso vale para as obras mostradas (até 300 por vez), enviadas uma a uma, em segundo plano e no ritmo máximo de um endereço por segundo, e cada endereço é enviado só uma vez, porque depois o resultado fica guardado. Já as imagens do mapa são baixadas pelo seu navegador diretamente do servidor de mapas do OpenStreetMap, que por isso recebe o seu endereço de rede (IP) e a região que você está vendo. O OpenStreetMap é mantido por uma fundação do Reino Unido e tem a própria política de privacidade. Veja o item 6.
               </li>
             </ul>
             <p>Não vendemos nem cedemos dados pessoais para publicidade. Também podemos compartilhar dados quando houver obrigação legal ou ordem de autoridade competente.</p>
@@ -190,7 +190,7 @@ export function PrivacidadePage() {
               escreva para o canal de privacidade indicado no item 1.
             </p>
             <p>
-              Ao abrir o mapa de uma obra, o seu navegador também se conecta aos servidores de mapas do OpenStreetMap, que ficam fora do Brasil. Nessa conexão eles recebem o
+              Ao abrir qualquer mapa (de uma CTR, de uma obra ou das caçambas), o seu navegador também se conecta aos servidores de mapas do OpenStreetMap, que ficam fora do Brasil. Nessa conexão eles recebem o
               seu endereço de rede (IP) e a região do mapa exibida, mas não recebem o número da CTR nem dados de gerador ou de obra.
             </p>
           </section>

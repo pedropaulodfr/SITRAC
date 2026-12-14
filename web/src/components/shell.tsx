@@ -1,4 +1,4 @@
-import { Building2, FilePlus2, FlaskConical, HardHat, LayoutDashboard, ListChecks, LogOut, Settings, TriangleAlert, Truck } from 'lucide-react';
+import { Building2, FilePlus2, MapPinned, FlaskConical, HardHat, LayoutDashboard, ListChecks, LogOut, Settings, TriangleAlert, Truck } from 'lucide-react';
 import { Suspense, useEffect, type ReactNode } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router';
 import { useSaude } from '../api/hooks';
@@ -36,6 +36,7 @@ export function SimulatedBanner() {
 const NAV = [
   { to: '/painel', label: 'Painel', icon: LayoutDashboard, tab: true },
   { to: '/ctrs', label: 'CTRs', icon: ListChecks, tab: true },
+  { to: '/mapa', label: 'Caçambas no mapa', icon: MapPinned, tab: false },
   { to: '/locais', label: 'Obras e geradores', icon: Building2, tab: false },
   { to: '/obras', label: 'Caçambas em obra', icon: HardHat, tab: false },
   { to: '/emitir', label: 'Emitir CTR', icon: FilePlus2, tab: true },

@@ -895,7 +895,8 @@ a.ctr-number {
 :root[data-tema='escuro'] .mapa .leaflet-tile-pane {
   filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.92);
 }
-.mapa .link-ext {
+.mapa .link-ext,
+.mapa__links .link-ext {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -1149,4 +1150,84 @@ a.filter[aria-current='page'] {
     background: var(--warn-soft);
     border-color: var(--warn-ink);
   }
+}
+
+/* ---------------------------------------------------------------------------------------------- mapa único (todas as obras) */
+.mapa__quadro--grande {
+  height: clamp(20rem, 62vh, 40rem);
+}
+.mapa--geral {
+  border-radius: var(--r-lg);
+}
+.mapa--geral .mapa__quadro {
+  border: 0;
+  border-radius: 0;
+}
+.mapa-ponto-wrap {
+  background: none;
+  border: 0;
+}
+/* Ponto = círculo com o número de CTRs. A cor segue a situação que mais aparece ali; o contorno tracejado marca posição aproximada. */
+.mapa-ponto {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  box-sizing: border-box;
+  box-shadow: 0 0 0 1.5px rgba(15, 47, 44, 0.6);
+  font: 700 0.9375rem/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  background: var(--brand);
+  color: #ffffff;
+}
+.mapa-ponto--pending {
+  background: #f1c232;
+  color: #3d2800;
+}
+.mapa-ponto--site {
+  background: #1b78b4;
+}
+.mapa-ponto--transit {
+  background: #0e8a94;
+}
+.mapa-ponto--done {
+  background: #1f8a4c;
+}
+.mapa-ponto--warn {
+  background: #d9650d;
+}
+.mapa-ponto--unfit {
+  background: #8a5a2b;
+}
+.mapa-ponto--refused {
+  background: #b42318;
+}
+.mapa-ponto--aprox {
+  border-style: dashed;
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2.5px rgba(15, 47, 44, 0.85);
+}
+.mapa-ponto--escolhido {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 3px var(--focus), 0 0 0 6px #ffffff;
+}
+.mapa .leaflet-marker-icon:focus-visible .mapa-ponto {
+  box-shadow: 0 0 0 3px var(--focus), 0 0 0 6px #ffffff;
+}
+.card-row--botao {
+  width: 100%;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.card-row--botao[aria-pressed='true'] {
+  background: var(--brand-soft);
+}
+.surface.mapa--geral {
+  padding: 0;
 }

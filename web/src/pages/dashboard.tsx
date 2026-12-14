@@ -1,6 +1,6 @@
 import { CTR_STATUS, CTR_STATUS_CODES, type CtrStatusCode } from '@shared/status';
 import { useQueries } from '@tanstack/react-query';
-import { ArrowRight, Building2, FilePlus2, ListChecks, PackageMinus, PackagePlus, UsersRound } from 'lucide-react';
+import { ArrowRight, Building2, MapPinned, FilePlus2, ListChecks, PackageMinus, PackagePlus, UsersRound } from 'lucide-react';
 import { Link } from 'react-router';
 import { atualizarAgora, resumoOptions, useObras } from '../api/hooks';
 import { StatusIcon } from '../components/status';
@@ -142,12 +142,15 @@ export function DashboardPage() {
         </div>
         <div className="stack">
           <p className="section-note">Veja as CTRs agrupadas por obra e por gerador, com os totais de cada uma.</p>
-          <div className="quick quick--duo">
+          <div className="quick quick--trio">
             <LinkButton to="/locais/obras" variant="secondary" size="lg" block>
               <Building2 size={22} aria-hidden="true" /> Ver obras
             </LinkButton>
             <LinkButton to="/locais/geradores" variant="secondary" size="lg" block>
               <UsersRound size={22} aria-hidden="true" /> Ver geradores
+            </LinkButton>
+            <LinkButton to="/mapa" variant="secondary" size="lg" block>
+              <MapPinned size={22} aria-hidden="true" /> Ver caçambas no mapa
             </LinkButton>
           </div>
         </div>

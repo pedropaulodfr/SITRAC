@@ -14,6 +14,8 @@ const INTERNAS = [
   '/ctrs',
   '/ctrs?situacao=01',
   '/obras',
+  '/mapa',
+  '/mapa?situacao=todas',
   '/locais/obras',
   '/locais/geradores',
   '/emitir',
@@ -99,6 +101,30 @@ test.describe('telas internas (com sessão)', () => {
     test(`${rota}`, async ({ page }, testInfo) => {
       await vigiarCsp(page);
       await entrarPelaApi(page);
+      // O mapa único localiza endereços de verdade (e o servidor guarda o resultado): aqui a resposta é fixa,
+      // para este teste só olhar a tela e não alterar o que outros testes de mapa esperam encontrar.
+      if (rota.startsWith('/mapa')) {
+        await page.route('**/api/mapa**', (route) => {
+          const grupo = (chave: string, titulo: string, lat: number, lon: number) => ({
+            chave, titulo, subtitulo: 'Bairro Exemplo · Cidade Exemplo', total: 2, volumes: [{ quantidade: 10, unidade: 'm³' }],
+            porSituacao: { '00': 0, '01': 2, '02': 0, '03': 0, '04': 0, '05': 0, '06': 0 }, lat, lon, precisao: 'endereco',
+          });
+          return route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({
+              situacao: '01',
+              pontos: [grupo('oaaaa', 'Rua Exemplo 1, 101', -22.9068, -43.1729), grupo('obbbb', 'Rua Exemplo 2, 102', -22.9, -43.18)],
+              semLocal: [{ chave: 'occcc', titulo: 'Rua Exemplo 3, 103', subtitulo: 'Bairro Exemplo · Cidade Exemplo', total: 1 }],
+              pendentes: 0,
+              totalObras: 3,
+              truncado: false,
+              obtidoEm: new Date().toISOString(),
+            }),
+          });
+        });
+        await page.route('https://tile.openstreetmap.org/**', (route) => route.abort());
+      }
       await conferir(page, rota, testInfo.project.name === 'celular');
     });
   }

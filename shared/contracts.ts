@@ -274,6 +274,29 @@ export interface LocalizacaoDTO {
   precisao: 'endereco' | 'rua' | 'bairro' | 'cidade';
 }
 
+/* ------------------------------------------------------------------ Mapa das caçambas */
+
+/** Uma obra (endereço) no mapa, com o que há de CTRs ali. */
+export interface MapaPontoDTO extends GrupoResumoDTO {
+  lat: number;
+  lon: number;
+  precisao: LocalizacaoDTO['precisao'];
+}
+
+export interface MapaResposta {
+  situacao: CtrStatusCode | 'todas';
+  pontos: MapaPontoDTO[];
+  /** Obras que o mapa não conseguiu localizar (endereço não achado). */
+  semLocal: Array<{ chave: string; titulo: string; subtitulo: string; total: number }>;
+  /** Quantas ainda estão na fila de localização. Enquanto for maior que 0, a tela pergunta de novo. */
+  pendentes: number;
+  /** Quantas obras a situação tem, ao todo (as mostradas podem ser menos: ver `truncado`). */
+  totalObras: number;
+  /** `true` quando há mais obras do que o mapa mostra de uma vez. */
+  truncado: boolean;
+  obtidoEm: string;
+}
+
 /* ------------------------------------------------------------------ Notificações (sino) */
 
 

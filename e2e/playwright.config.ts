@@ -59,6 +59,8 @@ export default defineConfig({
         RCC_FICHA_ALLOWED_HOSTS: 'localhost',
         CEP_VIACEP_URL: `http://localhost:${MOCK_PORT}/ws`,
         GEOCODE_URL: `http://localhost:${MOCK_PORT}/nominatim`,
+        // O servidor carrega o .env: sem isto os testes gravariam coordenadas de endereços fictícios no banco Neon de verdade.
+        CEP_DATABASE_URL: '',
         SERVE_WEB: 'true',
         WEB_DIST_DIR: 'dist/web',
         LOG_LEVEL: 'warn',

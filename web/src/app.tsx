@@ -9,6 +9,7 @@ import { EmitirHubPage } from './pages/emitir-hub';
 import { LoginPage } from './pages/login';
 import { NotFoundPage } from './pages/not-found';
 import { LocaisPage, LocalDetalhePage } from './pages/locais';
+import { MapaGeralPage } from './pages/mapa-geral';
 import { ObrasPage } from './pages/obras';
 import { InicioPage } from './pages/inicio';
 import { PrivacidadePage } from './pages/privacidade';
@@ -35,6 +36,7 @@ export function App() {
         <Route path="/ctrs" element={<CtrListPage />} />
         <Route path="/ctrs/:numero" element={<CtrDetailPage />} />
         <Route path="/obras" element={<ObrasPage />} />
+        <Route path="/mapa" element={<MapaGeralPage />} />
         <Route path="/locais" element={<Navigate to="/locais/obras" replace />} />
         <Route path="/locais/:tipo" element={<LocaisPage />} />
         <Route path="/locais/:tipo/:chave" element={<LocalDetalhePage />} />

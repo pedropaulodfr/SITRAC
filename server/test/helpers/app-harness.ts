@@ -43,6 +43,7 @@ export interface CepExtras {
   cepFetch?: typeof fetch;
   geoStore?: GeoStore | null;
   geoFetch?: typeof fetch;
+  geoIntervaloMs?: number;
 }
 const SEM_REDE: typeof fetch = () => Promise.reject(new Error('sem rede nos testes'));
 
@@ -63,7 +64,7 @@ export async function makeHarness(env: Record<string, string> = {}, wrapFetch?: 
       done();
     },
   });
-  const { app, context } = await buildApp({ config, fetchImpl: wrapFetch ? wrapFetch(mockFetch(mock)) : mockFetch(mock), now: () => clock.now, logStream, cepStore: cepExtras.cepStore ?? null, cepFetch: cepExtras.cepFetch ?? SEM_REDE, geoStore: cepExtras.geoStore ?? null, geoFetch: cepExtras.geoFetch ?? SEM_REDE });
+  const { app, context } = await buildApp({ config, fetchImpl: wrapFetch ? wrapFetch(mockFetch(mock)) : mockFetch(mock), now: () => clock.now, logStream, cepStore: cepExtras.cepStore ?? null, cepFetch: cepExtras.cepFetch ?? SEM_REDE, geoStore: cepExtras.geoStore ?? null, geoFetch: cepExtras.geoFetch ?? SEM_REDE, ...(cepExtras.geoIntervaloMs !== undefined ? { geoIntervaloMs: cepExtras.geoIntervaloMs } : {}) });
   await app.ready();
 
   const sessao = (cookie: string, csrf: string): Sessao => ({

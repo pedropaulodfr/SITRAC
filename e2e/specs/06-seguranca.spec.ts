@@ -25,7 +25,7 @@ test('cabeçalhos de segurança na página e na API', async ({ request }) => {
 });
 
 test('sem sessão a API recusa tudo que é dado da empresa', async ({ request }) => {
-  for (const rota of ['/api/ctrs', '/api/ctrs/TS-00001004', '/api/obras', '/api/referencias', '/api/ctrs/resumo/01', '/api/agrupamentos/obras', '/api/agrupamentos/geradores']) {
+  for (const rota of ['/api/ctrs', '/api/ctrs/TS-00001004', '/api/obras', '/api/referencias', '/api/ctrs/resumo/01', '/api/agrupamentos/obras', '/api/agrupamentos/geradores', '/api/mapa']) {
     const r = await request.get(rota);
     expect(r.status(), rota).toBe(401);
     const corpo = await r.json();

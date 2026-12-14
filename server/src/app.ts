@@ -24,6 +24,7 @@ import { appError, traduzirErro } from './http/errors';
 import { adminRoutes } from './admin/rotas';
 import { agrupamentosRoutes } from './routes/agrupamentos';
 import { cepRoutes } from './routes/cep';
+import { mapaRoutes } from './routes/mapa';
 import { notificacoesRoutes } from './routes/notificacoes';
 import { consultasRoutes } from './routes/consultas';
 import { operacoesRoutes } from './routes/operacoes';
@@ -52,6 +53,8 @@ export interface BuildOptions {
   cepFetch?: typeof fetch;
   geoStore?: GeoStore | null;
   geoFetch?: typeof fetch;
+  /** Só para testes: intervalo entre pedidos ao serviço de mapas (o normal é 1100 ms). */
+  geoIntervaloMs?: number;
 }
 
 /** Opções de log do Fastify: sem cookies, sem tokens, sem corpo e sem query string (que pode ter nome ou CPF). */
@@ -140,6 +143,7 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
     nominatimBase: config.geo.nominatimUrl,
     userAgent: config.geo.userAgent,
     ...(options.geoFetch ? { fetchImpl: options.geoFetch } : {}),
+    ...(options.geoIntervaloMs !== undefined ? { intervaloMs: options.geoIntervaloMs, esperar: async () => {} } : {}),
     now,
     log: (nivel, campos, msg) => app.log[nivel](campos, msg),
   });
@@ -213,6 +217,7 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
   cepRoutes(app, context);
   agrupamentosRoutes(app, context);
   notificacoesRoutes(app, context);
+  mapaRoutes(app, context);
   operacoesRoutes(app, context);
   if (config.admin.ativo) adminRoutes(app, context);
 
