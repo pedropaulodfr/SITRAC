@@ -51,8 +51,8 @@ export function PrivacidadePage() {
               </li>
             </ul>
             <p>
-              Sobre os dados das CTRs (geradores, obras, caçambas), a prefeitura e a transportadora que usam o SITRAC são as responsáveis pelas decisões de tratamento. Nesse
-              caso, o SITRAC atua apenas como operador, executando o que o usuário pede.
+              Os dados das CTRs (geradores, obras, caçambas) ficam no RCC / Coletas Online, um sistema que não é do SITRAC e é gerido por terceiros. O SITRAC apenas envia e
+              consulta esses dados quando o usuário pede, sem guardá-los, e não controla como o RCC os trata.
             </p>
           </section>
 
@@ -76,7 +76,12 @@ export function PrivacidadePage() {
                   <tr>
                     <td>Dados do gerador e da obra que você informa ao emitir uma CTR (CPF ou CNPJ, nome, e-mail opcional, endereço) e dados da caçamba e do veículo (placa)</td>
                     <td>Enviar ao RCC o pedido que você fez e mostrar o resultado</td>
-                    <td>Execução de contrato (V) e cumprimento de obrigação legal ou regulatória (II) pelo controlador dos dados da CTR</td>
+                    <td>Execução de contrato (V)</td>
+                  </tr>
+                  <tr>
+                    <td>Endereço da obra da CTR que você abre (rua, número, bairro e cidade), para mostrar a localização no mapa</td>
+                    <td>Exibir o mapa da obra na tela da CTR</td>
+                    <td>Execução de contrato (V)</td>
                   </tr>
                   <tr>
                     <td>Nome da empresa, usuários do RCC vinculados, situação da assinatura e e-mail de contato do cliente</td>
@@ -124,6 +129,9 @@ export function PrivacidadePage() {
                 guardados <strong>somente neste navegador</strong>, por até 30 dias, e são apagados quando você sai do SITRAC. Em computador compartilhado, sempre use "Sair".
               </li>
               <li>
+                <strong>Localização no mapa:</strong> para cada endereço de obra, guardamos no banco do SITRAC apenas as coordenadas e uma chave embaralhada do endereço, sem o texto do endereço, o número da CTR, nome ou documento. Esse cache serve para não consultar o mesmo endereço mais de uma vez e não tem prazo de validade.
+              </li>
+              <li>
                 <strong>Dados de clientes</strong> (empresa, usuários vinculados, situação da assinatura e e-mail de contato): enquanto durar o contrato e depois dele
                 apenas pelo tempo necessário para cumprir obrigações legais e defender direitos.
               </li>
@@ -155,6 +163,9 @@ export function PrivacidadePage() {
               <li>
                 <strong>Neon (banco de CEPs) e ViaCEP:</strong> consultamos e guardamos apenas endereços públicos por CEP. Nenhum dado seu é enviado a eles. O banco de CEPs fica no Brasil (São Paulo).
               </li>
+              <li>
+                <strong>OpenStreetMap (mapa da obra):</strong> o servidor do SITRAC envia o endereço da obra (sem o número da CTR e sem qualquer dado seu) ao Nominatim, o buscador do OpenStreetMap, para descobrir o ponto no mapa. Já as imagens do mapa são baixadas pelo seu navegador diretamente do servidor de mapas do OpenStreetMap, que por isso recebe o seu endereço de rede (IP) e a região que você está vendo. O OpenStreetMap é mantido por uma fundação do Reino Unido e tem a própria política de privacidade. Veja o item 6.
+              </li>
             </ul>
             <p>Não vendemos nem cedemos dados pessoais para publicidade. Também podemos compartilhar dados quando houver obrigação legal ou ordem de autoridade competente.</p>
           </section>
@@ -162,8 +173,14 @@ export function PrivacidadePage() {
           <section className="stack" aria-labelledby="p-inter">
             <h2 id="p-inter">6. Transferência internacional</h2>
             <p>
-              Alguns fornecedores de infraestrutura (como a Cloudflare) podem tratar dados fora do Brasil. Quando isso acontece, buscamos fornecedores que ofereçam
-              garantias de proteção compatíveis com a LGPD. Para saber mais, escreva para o canal de privacidade indicado no item 1.
+              O acesso ao SITRAC passa pela Cloudflare, empresa dos Estados Unidos com rede em vários países. Isso significa que os dados enviados ao SITRAC (como o
+              login e os dados das CTRs) trafegam por essa rede e podem ser tratados fora do Brasil. A Cloudflare publica um contrato de proteção de dados para seus clientes, mas
+              ele não cita a LGPD, e ainda estamos definindo o mecanismo de transferência internacional previsto no Art. 33 da LGPD. Para saber mais ou se opor,
+              escreva para o canal de privacidade indicado no item 1.
+            </p>
+            <p>
+              Ao abrir o mapa de uma obra, o seu navegador também se conecta aos servidores de mapas do OpenStreetMap, que ficam fora do Brasil. Nessa conexão eles recebem o
+              seu endereço de rede (IP) e a região do mapa exibida, mas não recebem o número da CTR nem dados de gerador ou de obra.
             </p>
           </section>
 
@@ -198,7 +215,8 @@ export function PrivacidadePage() {
               Para sua segurança, podemos pedir informações para confirmar quem você é.
             </p>
             <p>
-              Dados de CTR estão no RCC e, em geral, sob responsabilidade da prefeitura e da transportadora. Nesse caso, indicaremos a quem dirigir o pedido. Se você acha que seus
+              Os dados de CTR ficam no RCC, que é gerido por terceiros, e não no SITRAC. Nós não os guardamos nem controlamos o que o RCC faz com eles; para esses dados, será
+              preciso procurar os responsáveis pelo RCC, e podemos orientar como fazer isso. Se você acha que seus
               direitos não foram atendidos, pode reclamar à ANPD (<a href="https://www.gov.br/anpd" target="_blank" rel="noreferrer noopener">gov.br/anpd</a>).
             </p>
           </section>
