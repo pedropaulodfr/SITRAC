@@ -999,3 +999,154 @@ a.filter[aria-current='page'] {
   border-color: var(--ink);
   color: var(--on-ink);
 }
+
+/* ================================================================ sino de CTRs baixadas */
+
+.sino {
+  position: relative;
+}
+.sino__botao {
+  position: relative;
+}
+.sino__icone {
+  transform-origin: 50% 0;
+}
+.sino__contador {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--danger);
+  color: var(--danger-ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Balança duas vezes e o contador pulsa uma: só quando chega aviso novo. Sem movimento para quem pediu menos. */
+@keyframes sino-balanco {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20% {
+    transform: rotate(14deg);
+  }
+  40% {
+    transform: rotate(-12deg);
+  }
+  60% {
+    transform: rotate(8deg);
+  }
+  80% {
+    transform: rotate(-5deg);
+  }
+}
+@keyframes sino-pulso {
+  50% {
+    transform: scale(1.3);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sino__botao--balanca {
+    animation: sino-fim 1.6s linear;
+  }
+  .sino__botao--balanca .sino__icone {
+    animation: sino-balanco 800ms ease-out 2;
+  }
+  .sino__botao--balanca .sino__contador {
+    animation: sino-pulso 600ms ease-out 1;
+  }
+}
+/* A animação do botão só serve para avisar o fim (o balanço está no ícone); não mexe em nada visível. */
+@keyframes sino-fim {
+  to {
+    opacity: 1;
+  }
+}
+
+.sino__painel {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 30;
+  width: min(24rem, calc(100vw - 2rem));
+  max-height: min(70vh, 32rem);
+  overflow: auto;
+  padding: var(--s-4);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  box-shadow: 0 8px 24px rgba(15, 47, 44, 0.16);
+}
+/* No celular o painel ocupa a largura do cabeçalho (o sino não fica na ponta, então ancorar nele cortaria a tela). */
+@media (max-width: 47.99rem) {
+  .sino {
+    position: static;
+  }
+  .sino__painel {
+    left: var(--s-3);
+    right: var(--s-3);
+    width: auto;
+  }
+}
+.sino__topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  margin-bottom: var(--s-3);
+}
+.sino__titulo {
+  font-size: var(--fs-lg);
+}
+.sino__vazio {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+.sino__lista {
+  display: grid;
+  gap: var(--s-2);
+  padding: 0;
+  list-style: none;
+}
+.sino__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  min-height: 2.75rem;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  color: inherit;
+  text-decoration: none;
+}
+.sino__item--atencao {
+  border-color: var(--warn-line);
+  background: var(--warn-soft);
+}
+.sino__atencao {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-basis: 100%;
+  color: var(--warn-ink);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sino__item:hover {
+    background: var(--hover-row);
+  }
+  .sino__item--atencao:hover {
+    background: var(--warn-soft);
+    border-color: var(--warn-ink);
+  }
+}

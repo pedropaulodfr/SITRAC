@@ -23,6 +23,12 @@ export async function estadoMock(): Promise<EstadoMock> {
   return (await r.json()) as EstadoMock;
 }
 
+/** O destino "baixa" uma CTR no RCC simulado (muda a situação), como acontece no RCC real fora do SITRAC. */
+export async function moverCtrNoMock(conta: MockAccount, numero: string, grupo: string): Promise<void> {
+  const r = await fetch(`${MOCK_URL}/__mock/mover`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ conta: `${conta.cityCode}:${conta.username}`, numero, grupo }) });
+  if (!r.ok) throw new Error(`mover CTR no simulado falhou: ${r.status}`);
+}
+
 /** Quantas CTRs a conta tem numa situação, segundo o próprio simulado (a "verdade" que a tela precisa refletir). */
 export async function contagemNoMock(conta: MockAccount, situacao: string): Promise<number> {
   const estado = await estadoMock();

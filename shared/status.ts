@@ -5,6 +5,14 @@
 export const CTR_STATUS_CODES = ['00', '01', '02', '03', '04', '05', '06'] as const;
 export type CtrStatusCode = (typeof CTR_STATUS_CODES)[number];
 
+/**
+ * Situações que tocam o sino: as três baixas no destino e a recusa.
+ * Fica aqui (e não em contracts.ts) de propósito: o navegador importa este arquivo como valor, e contracts.ts traz o zod,
+ * que testa `new Function` ao carregar e dispara uma violação da CSP (que proíbe eval).
+ */
+export const SITUACOES_DO_SINO = ['03', '04', '05', '06'] as const;
+export type SituacaoDoSino = (typeof SITUACOES_DO_SINO)[number];
+
 /** Família visual do status. A interface liga cada tom a um ícone e a uma cor; nunca só à cor. */
 export type CtrStatusTone = 'pending' | 'site' | 'transit' | 'done' | 'warn' | 'unfit' | 'refused';
 

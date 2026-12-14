@@ -31,7 +31,7 @@ export function ContaPage() {
           Sua senha é a do RCC. Ela fica guardada, criptografada, só na memória do servidor enquanto a sessão durar, e é apagada quando você sai.
         </p>
         <div style={{ marginTop: 'var(--s-4)' }}>
-          <Button variant="secondary" onClick={() => void sair()}>
+          <Button variant="danger" onClick={() => void sair()}>
             <LogOut size={18} aria-hidden="true" /> Sair do SITRAC
           </Button>
         </div>

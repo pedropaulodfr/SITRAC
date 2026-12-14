@@ -198,6 +198,14 @@ export class MockRcc {
     this.injections.push({ times: 1, ...spec });
   }
 
+  /** Só para teste: o destino "baixa" a CTR (muda a situação), como acontece no RCC real fora do SITRAC. */
+  moverCtr(conta: string, numero: string, grupo: CtrStatusCode): boolean {
+    const ctr = this.store.get(conta)?.find((c) => this.get(c, 'Numero_CTR').toLowerCase() === numero.toLowerCase());
+    if (!ctr) return false;
+    ctr.grupo = grupo;
+    return true;
+  }
+
   /** Estado para depuração/teste: quantas CTRs por situação em cada conta. */
   snapshot(): Record<string, Record<string, number>> {
     const out: Record<string, Record<string, number>> = {};

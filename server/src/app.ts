@@ -24,6 +24,7 @@ import { appError, traduzirErro } from './http/errors';
 import { adminRoutes } from './admin/rotas';
 import { agrupamentosRoutes } from './routes/agrupamentos';
 import { cepRoutes } from './routes/cep';
+import { notificacoesRoutes } from './routes/notificacoes';
 import { consultasRoutes } from './routes/consultas';
 import { operacoesRoutes } from './routes/operacoes';
 import { sessaoRoutes } from './routes/sessao';
@@ -211,6 +212,7 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
   consultasRoutes(app, context);
   cepRoutes(app, context);
   agrupamentosRoutes(app, context);
+  notificacoesRoutes(app, context);
   operacoesRoutes(app, context);
   if (config.admin.ativo) adminRoutes(app, context);
 

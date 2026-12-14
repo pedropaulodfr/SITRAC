@@ -5,6 +5,7 @@
  *   GET  /ficha?id=...        a "ficha de impressão" (página de mentira) apontada por ConsultarCTR
  *   POST /__mock/inject       {"method"?, "mode": "indisponivel"|"fault"|"lento"|"lixo", "times"?, "ms"?}
  *   POST /__mock/reset        volta os dados ao estado inicial
+ *   POST /__mock/mover        {"conta":"01:usuario","numero","grupo"}  o destino baixa a CTR (só para teste)
  *   GET  /__mock/estado       quantas CTRs por situação, por conta
  *
  * Escuta só em 127.0.0.1. Contas de demonstração (fictícias; só valem aqui):
@@ -13,6 +14,7 @@
  *   prefeitura 97 responde sempre "sistema indisponível" (código 99)
  */
 import http from 'node:http';
+import type { CtrStatusCode } from '../../shared/status';
 import { MockRcc, type Injection } from './core';
 
 const port = Number(process.env['MOCK_RCC_PORT'] ?? 4010);
@@ -90,6 +92,11 @@ const server = http.createServer(async (request, response) => {
       mock.reset();
       geocodeVazio = false;
       response.writeHead(204).end();
+      return;
+    }
+    if (url.pathname === '/__mock/mover' && request.method === 'POST') {
+      const { conta, numero, grupo } = JSON.parse(await readBody(request)) as { conta: string; numero: string; grupo: CtrStatusCode };
+      response.writeHead(mock.moverCtr(conta, numero, grupo) ? 204 : 404).end();
       return;
     }
     if (url.pathname === '/__mock/estado' && request.method === 'GET') {

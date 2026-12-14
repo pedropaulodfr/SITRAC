@@ -10,7 +10,7 @@ import { useTitle } from '../lib/title';
  * deve ser revisado por advogado antes da publicação. Mantenha esta página igual ao que o sistema realmente faz:
  * se mudar prazo, operador ou dado coletado, atualize aqui e a data abaixo.
  */
-const ATUALIZADO_EM = '13/12/2026';
+const ATUALIZADO_EM = '14/12/2026';
 const CANAL = 'sitracgestao@gmail.com';
 
 export function PrivacidadePage() {
@@ -94,6 +94,11 @@ export function PrivacidadePage() {
                     <td>Legítimo interesse (IX)</td>
                   </tr>
                   <tr>
+                    <td>Identificação embaralhada das CTRs já vistas no sino de avisos (só no seu navegador, sem o número da CTR)</td>
+                    <td>Avisar quando uma CTR for baixada no destino, sem repetir o aviso</td>
+                    <td>Execução de contrato (V)</td>
+                  </tr>
+                  <tr>
                     <td>Endereço de rede (IP), apenas de forma embaralhada e na memória</td>
                     <td>Limitar tentativas de senha e abusos</td>
                     <td>Legítimo interesse (IX)</td>
@@ -127,6 +132,12 @@ export function PrivacidadePage() {
                 <strong>No seu navegador</strong> guardamos o necessário para o funcionamento: um cookie de sessão (essencial, que não é lido por scripts), a sua escolha de tema
                 claro/escuro e a última prefeitura usada. Se você usar "Usar os dados do último gerador", os dados do último gerador (documento, nome, e-mail e endereço) ficam
                 guardados <strong>somente neste navegador</strong>, por até 30 dias, e são apagados quando você sai do SITRAC. Em computador compartilhado, sempre use "Sair".
+              </li>
+              <li>
+                <strong>Sino de avisos:</strong> para avisar quando uma CTR é baixada no destino, o navegador guarda, <strong>somente neste navegador</strong>, uma identificação
+                embaralhada (não é o número da CTR) de cada CTR já vista, para não repetir o aviso. O número que aparece no sino vem do RCC naquele momento e não é gravado. Nada disso vai para o
+                servidor do SITRAC. Fica guardado por até 90 dias sem uso. Em computador compartilhado, limpe os dados do navegador. Quem tiver acesso ao navegador com muito esforço poderia
+                refazer essas identificações testando números, por isso dizemos "sem número legível", e não "anônimo".
               </li>
               <li>
                 <strong>Localização no mapa:</strong> para cada endereço de obra, guardamos no banco do SITRAC apenas as coordenadas e uma chave embaralhada do endereço, sem o texto do endereço, o número da CTR, nome ou documento. Esse cache serve para não consultar o mesmo endereço mais de uma vez e não tem prazo de validade.

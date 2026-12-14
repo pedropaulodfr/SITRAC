@@ -4,7 +4,7 @@
  * mesmos validadores (shared/validators.ts) para dar feedback imediato.
  */
 import { z } from 'zod';
-import type { CtrStatusCode } from './status';
+import type { CtrStatusCode, SituacaoDoSino } from './status';
 import {
   isValidBrDate,
   isValidCep,
@@ -272,6 +272,21 @@ export interface LocalizacaoDTO {
   lat: number;
   lon: number;
   precisao: 'endereco' | 'rua' | 'bairro' | 'cidade';
+}
+
+/* ------------------------------------------------------------------ Notificações (sino) */
+
+
+/** Só quantidades: é o que o navegador consulta a cada minuto. Não traz nenhum número de CTR. */
+export interface NotificacaoResumoResposta {
+  contagens: Record<SituacaoDoSino, number>;
+  obtidoEm: string;
+}
+
+/** Número e situação, nada mais (sem endereço, gerador ou resíduo). */
+export interface NotificacaoBaixasResposta {
+  itens: Array<{ numero: string; status: SituacaoDoSino }>;
+  obtidoEm: string;
 }
 
 /* ------------------------------------------------------------------ Obras e geradores (agrupamento das CTRs) */
