@@ -1,7 +1,7 @@
 # Arquitetura
 
 O SITRAC é uma **camada de uso e de gestão** sobre o RCC / Coletas Online. O RCC continua sendo a fonte oficial dos dados e
-quem processa as operações. O SITRAC **não tem banco de dados**, não guarda CTR e não duplica regra de negócio: tudo que
+quem processa as operações. O SITRAC **não tem banco de dados de CTRs** (só um Postgres de apoio com endereços públicos por CEP, uma lista de assinaturas em arquivo e o painel `/admin`; ver seção 9 de [`seguranca.md`](seguranca.md)), não guarda CTR e não duplica regra de negócio: tudo que
 aparece vem de uma consulta ao RCC e tudo que é feito passa pelo RCC.
 
 Diagramas (SVG/HTML autônomos, na pasta [`docs/diagramas/`](diagramas/README.md)): arquitetura geral, autenticação,

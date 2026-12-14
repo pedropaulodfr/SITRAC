@@ -16,7 +16,7 @@ import { conferirTotp } from '../auth/totp';
 import type { AppContext } from '../context';
 import { AppError, appError } from '../http/errors';
 import { listarPrefeituras } from '../routes/sessao';
-import { Auditoria } from './auditoria';
+import { Auditoria, ipAnonimo } from './auditoria';
 
 const IDLE_MS = 15 * 60_000;
 const MAX_MS = 2 * 3_600_000;
@@ -55,7 +55,7 @@ const usuariosSchema = z.object({ empresa: texto, adicionar: z.array(usuarioRcc)
 
 export function adminRoutes(app: FastifyInstance, context: AppContext): void {
   const { config, guard, assinaturas } = context;
-  const auditoria = new Auditoria(config.admin.auditoria, () => Date.now());
+  const auditoria = new Auditoria(config.admin.auditoria, () => Date.now(), config.admin.auditoriaRetencaoDias);
   const sessions = new Map<string, AdminSession>();
   /** Último passo de TOTP aceito por administrador (impede reutilizar um código visto por alguém). */
   const ultimoPasso = new Map<string, number>();
@@ -136,7 +136,8 @@ export function adminRoutes(app: FastifyInstance, context: AppContext): void {
     if (!c) throw appError(404, 'negocio', 'Empresa não encontrada', `Não há cliente chamado "${empresa}".`);
     return c;
   };
-  const ip = (request: FastifyRequest): string => request.ip;
+  /** O histórico guarda o IP truncado (LGPD: só a rede de origem, nunca o aparelho). */
+  const ip = (request: FastifyRequest): string => ipAnonimo(request.ip);
   const registrar = (s: AdminSession, request: FastifyRequest, acao: string, empresa?: string, detalhe?: string): void =>
     auditoria.registrar({ admin: s.usuario, acao, ip: ip(request), ...(empresa ? { empresa } : {}), ...(detalhe ? { detalhe } : {}) });
 

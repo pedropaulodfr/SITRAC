@@ -127,6 +127,9 @@ export function AppShell() {
           >
             <Outlet />
           </Suspense>
+          <footer className="entry__foot">
+            <Link to="/privacidade">Política de Privacidade</Link>
+          </footer>
         </main>
       </div>
       <Nav variant="tabs" />

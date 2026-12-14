@@ -13,7 +13,7 @@ import { oneLineAddress, prettyUnit } from '../lib/format';
 import { useFocusHeadingOnChange } from '../lib/focus';
 import { toNumber, zodFormResolver } from '../lib/forms';
 import { useTitle } from '../lib/title';
-import { escopoDaSessao, guardarUltimoGerador, lerUltimoGerador } from '../lib/ultimo-gerador';
+import { escopoDaSessao, esquecerUltimoGerador, guardarUltimoGerador, lerUltimoGerador } from '../lib/ultimo-gerador';
 import { useSession } from '../state/session';
 import { useWriteFlow } from '../lib/write-flow';
 
@@ -466,7 +466,20 @@ function EmitirFormulario({ modo }: { modo: EmissaoModo }) {
                 <Button variant="secondary" size="sm" onClick={usarUltimoGerador}>
                   Usar os dados do último gerador
                 </Button>
-                <p className="field__hint">{ultimoGerador.nome || formatDocument(ultimoGerador.documento)}, da última CTR emitida neste aparelho.</p>
+                <p className="field__hint">
+                  {ultimoGerador.nome || formatDocument(ultimoGerador.documento)}, da última CTR emitida neste aparelho. Esses dados ficam guardados só neste navegador, por até
+                  30 dias, e são apagados quando você sai do SITRAC. Em computador compartilhado, use "Sair".{' '}
+                  <button
+                    type="button"
+                    className="link-button"
+                    onClick={() => {
+                      esquecerUltimoGerador();
+                      setUltimoGerador(null);
+                    }}
+                  >
+                    Apagar agora
+                  </button>
+                </p>
               </div>
             ) : null}
             <div className="grid-2">

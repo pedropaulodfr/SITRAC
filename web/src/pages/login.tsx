@@ -201,10 +201,15 @@ export function LoginPage() {
             <LockKeyhole size={18} aria-hidden="true" style={{ flex: 'none', marginTop: 2 }} />
             <span>Sua senha é conferida direto no RCC e fica protegida só durante esta sessão. O SITRAC não tem cadastro próprio.</span>
           </p>
+          <p className="field__hint">
+            Veja como tratamos seus dados na <Link to="/privacidade">Política de Privacidade</Link>. Usamos só o cookie de sessão, sem rastreamento nem anúncios.
+          </p>
         </form>
         )}
       </main>
-      <footer className="entry__foot">SITRAC — Sua operação sob controle.</footer>
+      <footer className="entry__foot">
+        SITRAC — Sua operação sob controle. · <Link to="/privacidade">Privacidade</Link>
+      </footer>
     </div>
   );
 }

@@ -804,3 +804,14 @@ a.ctr-number {
     transform: translateY(-4px) scale(0.98);
   }
 }
+
+/* botão com cara de link (ação secundária dentro de um texto) */
+.link-button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--link, currentColor);
+  text-decoration: underline;
+  cursor: pointer;
+}

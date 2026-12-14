@@ -131,6 +131,8 @@ const rawSchema = z.object({
   ASSINATURAS_ARQUIVO: z.string().trim().optional(),
   ASSINATURAS_CARENCIA_DIAS: intInRange('ASSINATURAS_CARENCIA_DIAS', 5, 0, 90),
   ASSINATURAS_AUDITORIA: z.string().trim().optional(),
+  /** Quantos dias o histórico do painel é mantido; registros mais antigos são apagados sozinhos. */
+  AUDITORIA_RETENCAO_DIAS: intInRange('AUDITORIA_RETENCAO_DIAS', 180, 30, 3650),
   ADMIN_ATIVO: flag(false),
   ADMIN_CREDENCIAIS: z.string().optional(),
   ADMIN_TOTP: z.string().optional(),
@@ -175,7 +177,7 @@ export interface AppConfig {
   /** Lista de liberação de clientes (ver server/src/assinaturas). `undefined` = controle desligado. */
   assinaturas: { arquivo: string | undefined; carenciaDias: number };
   /** Painel de administração das assinaturas. Desligado por padrão: com `ativo=false` as rotas /admin/api não existem (404). */
-  admin: { ativo: boolean; credenciais: ReadonlyMap<string, string>; totp: ReadonlyMap<string, string>; auditoria: string | undefined };
+  admin: { ativo: boolean; credenciais: ReadonlyMap<string, string>; totp: ReadonlyMap<string, string>; auditoria: string | undefined; auditoriaRetencaoDias: number };
   /** Banco próprio de CEPs (Postgres) e endereço do ViaCEP. Sem banco, só o ViaCEP é usado. */
   cep: { databaseUrl: string | undefined; viacepUrl: string };
   serveWeb: boolean;
@@ -387,7 +389,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
       ? { tipo: 'oficial', rotulo: 'RCC oficial' }
       : { tipo: 'simulado', rotulo: 'Ambiente de demonstração: o RCC é simulado e os dados são fictícios' },
     assinaturas: { arquivo: raw.ASSINATURAS_ARQUIVO, carenciaDias: raw.ASSINATURAS_CARENCIA_DIAS },
-    admin: { ativo: raw.ADMIN_ATIVO, credenciais: adminCreds, totp: adminTotp, auditoria: auditoriaArquivo },
+    admin: { ativo: raw.ADMIN_ATIVO, credenciais: adminCreds, totp: adminTotp, auditoria: auditoriaArquivo, auditoriaRetencaoDias: raw.AUDITORIA_RETENCAO_DIAS },
     cep: { databaseUrl: raw.CEP_DATABASE_URL, viacepUrl: raw.CEP_VIACEP_URL },
     serveWeb: raw.SERVE_WEB || isProduction,
     webDistDir: raw.WEB_DIST_DIR,

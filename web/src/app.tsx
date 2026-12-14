@@ -10,6 +10,7 @@ import { LoginPage } from './pages/login';
 import { NotFoundPage } from './pages/not-found';
 import { ObrasPage } from './pages/obras';
 import { InicioPage } from './pages/inicio';
+import { PrivacidadePage } from './pages/privacidade';
 
 // O painel de administração é um pedaço à parte: quem usa o SITRAC no dia a dia nunca baixa esse código.
 const AdminPage = lazy(() => import('./pages/admin/admin').then((m) => ({ default: m.AdminPage })));
@@ -26,6 +27,7 @@ export function App() {
     <Routes>
       <Route path="/" element={<InicioPage />} />
       <Route path="/entrar/:codigo" element={<LoginPage />} />
+      <Route path="/privacidade" element={<PrivacidadePage />} />
       <Route path="/admin" element={<Suspense fallback={null}><AdminPage /></Suspense>} />
       <Route element={<AppShell />}>
         <Route path="/painel" element={<DashboardPage />} />

@@ -167,13 +167,13 @@ Auditoria pedida depois da entrega, com ataques reais contra a API (`server/test
 | 4 | Não confiar em IDs e dados de identidade enviados pela tela | APROVADO | `cityCode`, `username`, `tenant`, `isAdmin`, `role` na URL ou no corpo são ignorados; a identidade vem só da sessão. |
 | 5 | Isolamento entre transportadores | APROVADO | B não envia, não consulta e não altera a CTR de A; mesma Idempotency-Key em duas contas não repete o resultado da outra; cookie de A com token CSRF de B é recusado; caches isolados. |
 | 6 | Regras do Storage protegidas | NÃO APLICÁVEL | O SITRAC não tem armazenamento de arquivos. |
-| 7 | Área administrativa protegida | NÃO APLICÁVEL | Não existe área nem rota administrativa, nem papel de administrador; `/admin`, `/api/admin`, `/api/debug` e similares respondem 404. (O RCC simulado tem comandos de administração, mas é ferramenta de teste e não entra no pacote de produção.) |
+| 7 | Área administrativa protegida | NÃO APLICÁVEL **(desatualizado: o painel `/admin` foi criado depois desta auditoria; ver seção 9)** | Na data da auditoria não existia área administrativa; `/admin`, `/api/admin`, `/api/debug` e similares respondiam 404. (O RCC simulado tem comandos de administração, mas é ferramenta de teste e não entra no pacote de produção.) |
 | 8 | Debug desativado em produção | APROVADO | Sem rotas de depuração; log `info`; stack só no log interno. Falha encontrada e corrigida: ver 8.2. |
 | 9 | Erros sem detalhes internos | APROVADO | JSON quebrado, tipo errado, rota inexistente, método não permitido, URL malformada, falha de rede e XML hostil: sem stack, sem caminho, sem texto do framework. |
 | 10 | Validação de entradas no backend | APROVADO | Esquemas no servidor; corpo acima de 128 KB: 413; 5000 resíduos, objetos no lugar de números, campos a mais: recusados sem chamar o RCC. |
 | 11 | Sanitização e escaping adequados | APROVADO | A interface não usa `dangerouslySetInnerHTML` nem `eval`; CSP sem `unsafe-inline`/`unsafe-eval`; nomes com `<`, `&` e `'` são escapados no XML enviado ao RCC (não dá para injetar elementos); o link da ficha só aceita http(s) de domínio do RCC. |
 | 12 | Upload protegido | NÃO APLICÁVEL | Não há upload. |
-| 13 | Proteção contra SQL Injection | NÃO APLICÁVEL | Não há banco de dados. Textos de injeção SQL foram enviados mesmo assim: não geram erro 500 nem chegam ao RCC. |
+| 13 | Proteção contra SQL Injection | NÃO APLICÁVEL **(desatualizado: há um Postgres só de CEPs, ver seção 9)** | Na data da auditoria não havia banco de dados. Textos de injeção SQL foram enviados mesmo assim: não geram erro 500 nem chegam ao RCC. |
 | 14 | Limite de tentativas e rate limiting | PARCIAL | Login: três contadores (conta, endereço, par), sem bloqueio permanente; limite geral de 600 pedidos por minuto por endereço (provado com rajada); corpo limitado. **Limitação:** os contadores ficam em memória, então só valem para **uma instância**. |
 | 15 | Git sem credenciais vazadas | NÃO VALIDADO | A pasta **não é um repositório Git**: não há histórico para auditar. Se for versionado, rode `npm run scan:segredos` antes do primeiro commit e uma ferramenta de histórico (gitleaks ou semelhante) depois. |
 | 16 | Headers e CORS configurados corretamente | APROVADO | CSP (tudo `'self'`), HSTS, nosniff, Referrer-Policy, X-Frame-Options/frame-ancestors, COOP/CORP, `no-store` na API, sem `X-Powered-By`. Não há CORS: preflight e requisições de origens estranhas não recebem `Access-Control-Allow-*`. |
@@ -199,3 +199,13 @@ Nenhuma vulnerabilidade **crítica** ou **alta** foi encontrada. A-1 só vira ri
 ### 8.4 Parecer
 
 **APTO para publicação em uma única instância, atrás de HTTPS e proxy configurados como em `docs/implantacao.md`, depois que a senha de teste do RCC for trocada.** Não é apto para várias instâncias. A publicação só deve acontecer com a autorização do responsável pelo projeto; nada foi publicado.
+
+## 9. Painel de administração, assinaturas, banco de CEP e privacidade (LGPD)
+
+Itens que surgiram **depois** da auditoria da seção 8 e que ela não cobre (o painel `/admin`, a lista de assinaturas e o banco de CEPs):
+
+- **Painel `/admin`** (só com `ADMIN_ATIVO=true`): login próprio (scrypt), segundo fator (TOTP), limite de tentativas, cookie `__Host-sitrac.adm`, Origin + CSRF e **histórico de ações** (`auditoria.ts`). O histórico guarda o **IP truncado** (`203.0.113.0`) e apaga sozinho registros com mais de `AUDITORIA_RETENCAO_DIAS` (180 por padrão). Não guarda senha nem o e-mail do cliente.
+- **Lista de assinaturas** (`ASSINATURAS_ARQUIVO`): JSON com empresa, prefeitura, usuários do RCC e e-mail de contato. Gravação atômica, permissão 600. **Não é cifrada em repouso** (pendência).
+- **Banco de CEPs** (Postgres, `CEP_DATABASE_URL`): guarda só endereço público por CEP, sem vínculo com pessoa.
+- **Logs do servidor:** sem cookie, senha, corpo, query string nem IP. Em `deploy/j4core/start.sh` o log é rotacionado a cada partida e os arquivos com mais de 30 dias são apagados.
+- **Privacidade:** política pública em `/privacidade` (`web/src/pages/privacidade.tsx`) e relatório de conformidade em [`docs/lgpd-auditoria.md`](lgpd-auditoria.md).

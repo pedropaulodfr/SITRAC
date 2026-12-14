@@ -164,7 +164,9 @@ export function PrefeituraPage() {
           </>
         )}
       </main>
-      <footer className="entry__foot">SITRAC — Sua operação sob controle. Os dados vêm do RCC / Coletas Online.</footer>
+      <footer className="entry__foot">
+        SITRAC — Sua operação sob controle. Os dados vêm do RCC / Coletas Online. · <Link to="/privacidade">Privacidade</Link>
+      </footer>
     </div>
   );
 }
