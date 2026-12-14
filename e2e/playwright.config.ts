@@ -58,6 +58,7 @@ export default defineConfig({
         RCC_ENDPOINT: `http://localhost:${MOCK_PORT}/WSColetas.asmx`,
         RCC_FICHA_ALLOWED_HOSTS: 'localhost',
         CEP_VIACEP_URL: `http://localhost:${MOCK_PORT}/ws`,
+        GEOCODE_URL: `http://localhost:${MOCK_PORT}/nominatim`,
         SERVE_WEB: 'true',
         WEB_DIST_DIR: 'dist/web',
         LOG_LEVEL: 'warn',

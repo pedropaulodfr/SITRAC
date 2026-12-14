@@ -154,3 +154,14 @@ Se o mesmo login estiver em mais de uma prefeitura, a pessoa escolhe entre todas
 Usuário fora da lista e senha errada recebem a mesma resposta. Sem a lista (desenvolvimento e testes) a escolha da prefeitura continua sendo o primeiro passo.
 No painel `/admin`, o cadastro de cliente escolhe a prefeitura numa lista lida do RCC (`ListaPrefeituras`); um código fora dessa lista é recusado.
 A sessão que termina (inatividade, fim do prazo, servidor reiniciado, acesso suspenso) tira a pessoa da tela sozinha: o navegador confere ao voltar para a aba e quando o tempo vence, sem precisar clicar.
+
+## Mapa da CTR
+
+Na tela de uma CTR, a seção "Obra" mostra o endereço no mapa.
+
+- **Endereço → ponto:** o servidor lê o endereço da obra da própria CTR no RCC e pergunta o ponto ao Nominatim (OpenStreetMap), no máximo 1 pedido por segundo. Tenta rua com número, depois só a rua, o bairro e a cidade; quando não acha o número exato, a tela avisa que a localização é aproximada.
+- **Cache:** cada ponto é guardado no mesmo banco Neon dos CEPs, na tabela `geocodificacao` (chave = hash do endereço, latitude, longitude e precisão; o texto do endereço não é gravado). Sem banco, o ponto fica só na memória e é refeito após reiniciar.
+- **Tabela:** `CREATE TABLE geocodificacao (chave char(64) PRIMARY KEY, lat double precision NOT NULL, lon double precision NOT NULL, precisao text NOT NULL, criado_em timestamptz NOT NULL DEFAULT now())`.
+- **Imagens do mapa:** o navegador baixa direto de `tile.openstreetmap.org` (única origem externa liberada na CSP). O uso é leve e com atribuição, como a política do OpenStreetMap pede; se o volume crescer, troque por um provedor de mapas próprio ou pago.
+- **Falhas:** mapa fora do ar nunca atrapalha a CTR; a seção mostra o aviso e o resto da tela segue normal.
+- **Variáveis:** `GEOCODE_URL` e `GEOCODE_USER_AGENT` (opcionais). A política do Nominatim pede identificação do programa; se ele começar a recusar pedidos, ponha um contato no `GEOCODE_USER_AGENT` do `.env.prod`.

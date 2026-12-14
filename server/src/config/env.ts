@@ -138,6 +138,9 @@ const rawSchema = z.object({
   ADMIN_TOTP: z.string().optional(),
   CEP_DATABASE_URL: z.string().trim().optional(),
   CEP_VIACEP_URL: z.string().trim().default('https://viacep.com.br/ws'),
+  /** Geocodificação para o mapa da CTR (Nominatim/OpenStreetMap) e a identificação que ele exige nos pedidos. */
+  GEOCODE_URL: z.string().trim().default('https://nominatim.openstreetmap.org'),
+  GEOCODE_USER_AGENT: z.string().trim().max(200).default('SITRAC/0.1'),
   SERVE_WEB: flag(false),
   WEB_DIST_DIR: z.string().trim().default('dist/web'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).optional(),
@@ -180,6 +183,8 @@ export interface AppConfig {
   admin: { ativo: boolean; credenciais: ReadonlyMap<string, string>; totp: ReadonlyMap<string, string>; auditoria: string | undefined; auditoriaRetencaoDias: number };
   /** Banco próprio de CEPs (Postgres) e endereço do ViaCEP. Sem banco, só o ViaCEP é usado. */
   cep: { databaseUrl: string | undefined; viacepUrl: string };
+  /** Serviço que acha a coordenada de um endereço (mapa da CTR). O banco é o mesmo dos CEPs. */
+  geo: { nominatimUrl: string; userAgent: string };
   serveWeb: boolean;
   webDistDir: string;
   logLevel: string;
@@ -357,6 +362,12 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
   } catch {
     problemas.push('CEP_VIACEP_URL não é uma URL válida');
   }
+  try {
+    const geo = new URL(raw.GEOCODE_URL);
+    if (geo.protocol !== 'https:' && !(geo.protocol === 'http:' && !isProduction && isReservedTestHost(geo.hostname))) problemas.push('GEOCODE_URL precisa ser https');
+  } catch {
+    problemas.push('GEOCODE_URL não é uma URL válida');
+  }
   if (raw.CEP_DATABASE_URL && !/^postgres(ql)?:\/\//.test(raw.CEP_DATABASE_URL)) problemas.push('CEP_DATABASE_URL precisa começar com postgresql://');
 
   if (problemas.length > 0) throw new ConfigError(problemas);
@@ -391,6 +402,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
     assinaturas: { arquivo: raw.ASSINATURAS_ARQUIVO, carenciaDias: raw.ASSINATURAS_CARENCIA_DIAS },
     admin: { ativo: raw.ADMIN_ATIVO, credenciais: adminCreds, totp: adminTotp, auditoria: auditoriaArquivo, auditoriaRetencaoDias: raw.AUDITORIA_RETENCAO_DIAS },
     cep: { databaseUrl: raw.CEP_DATABASE_URL, viacepUrl: raw.CEP_VIACEP_URL },
+    geo: { nominatimUrl: raw.GEOCODE_URL, userAgent: raw.GEOCODE_USER_AGENT },
     serveWeb: raw.SERVE_WEB || isProduction,
     webDistDir: raw.WEB_DIST_DIR,
     logLevel: raw.LOG_LEVEL ?? (raw.NODE_ENV === 'test' ? 'silent' : isProduction ? 'info' : 'debug'),

@@ -10,7 +10,7 @@
 | Histórico de ações do painel (usuário do admin, IP truncado) | `*.auditoria.jsonl` | Painel `/admin` → Histórico | Apagado sozinho após `AUDITORIA_RETENCAO_DIAS` (180). Não editar à mão; apagar antes só a pedido justificado |
 | Registros técnicos do servidor | `logs/sitrac.log.*` | Buscar pelo `x-request-id` (sem nome, senha nem IP) | Apagados após 30 dias |
 | Sessão e cache | memória do servidor | Não há como buscar por pessoa | Expiram sozinhos (minutos) |
-| Dados de CTR (gerador, obra) | **RCC**, não o SITRAC | — | O pedido vai para a prefeitura ou transportadora responsável (passo 5) |
+| Dados de CTR (gerador, obra) | **RCC**, não o SITRAC | — | Orientar a pessoa a procurar os responsáveis pelo RCC (passo 5) |
 | Dados do último gerador | `localStorage` do navegador da própria pessoa | Ela mesma, na tela de emissão | Botão "Apagar agora" ou "Sair" |
 
 ## 2. Passo a passo
@@ -25,7 +25,7 @@
    - **Com quem compartilhamos:** responder com a lista de [`operadores.md`](operadores.md).
    - **Revogação de consentimento / oposição:** o SITRAC não depende de consentimento hoje; explicar a base legal e atender o que couber.
 4. **Responder dentro de 15 dias**, em português simples, dizendo o que foi feito (ou por que não foi possível) e que a pessoa pode reclamar à ANPD (gov.br/anpd).
-5. **Dado que está no RCC:** dizer à pessoa que o dado de CTR é do controlador (prefeitura/transportadora) e do RCC, indicar para quem escrever e, se for cliente do SITRAC, encaminhar o pedido a eles com o conhecimento dela.
+5. **Dado que está no RCC:** dizer à pessoa que o dado de CTR fica no RCC, gerido por terceiros, e não no SITRAC, e orientá-la a procurar os responsáveis pelo RCC. Quem responde pelo tratamento desses dados (RCC, prefeitura ou transportadora) **não está definido**: confirmar com os responsáveis pelo RCC antes de afirmar qualquer coisa à pessoa.
 6. **Fechar o registro** com a data da resposta e o que foi entregue. Guardar por **5 anos**, sem o conteúdo dos dados entregues.
 
 ## 3. Modelos de resposta
@@ -34,7 +34,7 @@
 > Olá. Recebemos seu pedido sobre dados pessoais no SITRAC em [data]. Protocolo: [AAAA-NNN]. Vamos responder em até 15 dias. Para sua segurança, vamos confirmar sua identidade antes de enviar informações. — Canal de privacidade do SITRAC
 
 **Resposta final**
-> Olá. Sobre o protocolo [AAAA-NNN]: [o que foi feito / dados em anexo]. Seus dados no SITRAC ficam em [onde] e são mantidos por [prazo]. Dados de CTR ficam no RCC; para eles, procure [prefeitura/transportadora]. Se achar que seus direitos não foram atendidos, você pode reclamar à ANPD (gov.br/anpd). — Canal de privacidade do SITRAC
+> Olá. Sobre o protocolo [AAAA-NNN]: [o que foi feito / dados em anexo]. Seus dados no SITRAC ficam em [onde] e são mantidos por [prazo]. Dados de CTR ficam no RCC, que é gerido por terceiros; para eles, procure os responsáveis pelo RCC. Se achar que seus direitos não foram atendidos, você pode reclamar à ANPD (gov.br/anpd). — Canal de privacidade do SITRAC
 
 ## 4. Registro de solicitações
 

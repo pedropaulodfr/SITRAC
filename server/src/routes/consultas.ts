@@ -1,6 +1,7 @@
 import {
   type CtrDetalheResposta,
   type CtrListaResposta,
+  type LocalizacaoDTO,
   type MtrListaResposta,
   type ReferenciasDTO,
   type ResumoSituacaoResposta,
@@ -126,5 +127,43 @@ export function consultasRoutes(app: FastifyInstance, context: AppContext): void
 
       return { ctr: enriquecerCtr(ctr, classes), ficha, fichaErro, obtidoEm: iso(Date.now()) };
     });
+  });
+
+  /**
+   * Onde fica a obra da CTR, para o mapa. O endereço vem da própria CTR no RCC (nunca do navegador), então esta rota
+   * não serve de buscador de endereços para quem não tem a CTR. É chamada à parte do detalhe: o mapa pode demorar
+   * (o serviço de mapas é público e atende um pedido por segundo) e a CTR não espera por ele.
+   */
+  app.get<{ Params: { numero: string } }>('/api/ctrs/:numero/localizacao', { config: { rateLimit: { max: 30, timeWindow: '1 minute' } } }, async (request, reply): Promise<LocalizacaoDTO> => {
+    const session = guard.requireSession(request);
+    const numero = request.params.numero.trim();
+    if (!isValidCtrNumber(numero)) throw appError(422, 'validacao', 'Número da CTR inválido', 'Confira o número e tente de novo.', { campos: { numeroCtr: 'Número da CTR inválido' } });
+
+    const obra = await viaRcc(context, session, reply, async (_ctx, auth) => {
+      const achadas = await context.rcc.consultaCtrs(auth, { numero });
+      const ctr = achadas.find((c) => c.numero.toLowerCase() === numero.toLowerCase()) ?? achadas[0];
+      if (!ctr) throw appError(404, 'negocio', 'CTR não encontrada', `O RCC não tem a CTR ${numero} entre as CTRs deste transportador.`);
+      return ctr.obra;
+    });
+
+    // O CEP completa o que o RCC não trouxe (a sigla do estado melhora muito a busca) e já está no banco próprio na maioria das vezes.
+    let { rua, bairro, cidade } = obra;
+    let uf = '';
+    const cep = obra.cep.replace(/\D/g, '');
+    if (cep.length === 8) {
+      const porCep = await context.cep.consultar(cep);
+      if (porCep.tipo === 'ok') {
+        uf = porCep.endereco.uf;
+        rua = rua.trim() || porCep.endereco.logradouro;
+        bairro = bairro.trim() || porCep.endereco.bairro;
+        cidade = cidade.trim() || porCep.endereco.localidade;
+      }
+    }
+    if (!cidade.trim()) throw appError(404, 'negocio', 'Endereço da obra incompleto', 'Sem a cidade da obra não dá para mostrar no mapa.');
+
+    const resultado = await context.geo.localizar({ rua, numero: obra.numero, bairro, cidade, uf });
+    if (resultado.tipo === 'naoEncontrado') throw appError(404, 'negocio', 'Endereço não encontrado no mapa', 'Não achamos esse endereço no mapa. Confira o endereço da obra acima.');
+    if (resultado.tipo === 'indisponivel') throw appError(503, 'indisponivel', 'Mapa indisponível', 'Não deu para localizar a obra no mapa agora. Tente de novo em instantes.');
+    return resultado.local;
   });
 }

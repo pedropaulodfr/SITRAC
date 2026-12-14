@@ -16,6 +16,7 @@ import { LoginThrottle } from './auth/login-throttle';
 import { deriveKey, hmac, SecretBox, tenantId } from './auth/crypto';
 import { SessionStore } from './auth/session-store';
 import { CepService, PgCepStore, type CepStore } from './cep/cep';
+import { GeoService, PgGeoStore, type GeoStore } from './geo/geo';
 import { TtlCache } from './cache/ttl-cache';
 import type { AppConfig, TrustProxy } from './config/env';
 import type { AppContext } from './context';
@@ -32,6 +33,9 @@ import { RccData } from './services/rcc-data';
 
 export const APP_VERSION = '0.1.0';
 
+/** Mapa da CTR: as imagens do mapa vêm do OpenStreetMap. É a única origem externa que a CSP libera. */
+const TILES_HOST = 'https://tile.openstreetmap.org';
+
 export interface BuildOptions {
   config: AppConfig;
   /** Cliente do RCC pronto (testes). Sem ele, monta um a partir da configuração. */
@@ -44,6 +48,8 @@ export interface BuildOptions {
   /** Banco de CEPs e `fetch` do ViaCEP (testes injetam os seus; sem eles, valem a configuração e o `fetch` do Node). */
   cepStore?: CepStore | null;
   cepFetch?: typeof fetch;
+  geoStore?: GeoStore | null;
+  geoFetch?: typeof fetch;
 }
 
 /** Opções de log do Fastify: sem cookies, sem tokens, sem corpo e sem query string (que pode ter nome ou CPF). */
@@ -127,9 +133,18 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
     now,
     log: (nivel, campos, msg) => app.log[nivel](campos, msg),
   });
+  const geo = new GeoService({
+    store: options.geoStore !== undefined ? options.geoStore : config.cep.databaseUrl ? new PgGeoStore(config.cep.databaseUrl) : null,
+    nominatimBase: config.geo.nominatimUrl,
+    userAgent: config.geo.userAgent,
+    ...(options.geoFetch ? { fetchImpl: options.geoFetch } : {}),
+    now,
+    log: (nivel, campos, msg) => app.log[nivel](campos, msg),
+  });
   const context: AppContext = {
     config,
     cep,
+    geo,
     rcc,
     sessions,
     cache,
@@ -151,7 +166,7 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
         'default-src': ["'self'"],
         'script-src': ["'self'"],
         'style-src': ["'self'"],
-        'img-src': ["'self'", 'data:'],
+        'img-src': ["'self'", 'data:', TILES_HOST],
         'font-src': ["'self'"],
         'connect-src': ["'self'"],
         'object-src': ["'none'"],
@@ -230,6 +245,7 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
   app.addHook('onClose', async () => {
     sessions.stopSweeper();
     await cep.close().catch(() => undefined);
+    await geo.close().catch(() => undefined);
   });
 
   return { app, context };

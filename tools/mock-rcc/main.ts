@@ -20,6 +20,8 @@ const baseUrl = process.env['MOCK_RCC_BASE_URL'] ?? `http://localhost:${port}`;
 const mock = new MockRcc({ baseUrl });
 
 const MAX_BODY = 512 * 1024;
+/** Para o teste do mapa: "nada encontrado" no Nominatim simulado (volta ao normal no reset). */
+let geocodeVazio = false;
 
 function readBody(request: http.IncomingMessage): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -67,6 +69,18 @@ const server = http.createServer(async (request, response) => {
       response.end(JSON.stringify(achou ? { cep: '20040-020', logradouro: 'Rua Modelo', bairro: 'Centro Modelo', localidade: 'Cidade Modelo', uf: 'RJ' } : { erro: 'true' }));
       return;
     }
+    // Faz as vezes do Nominatim (GEOCODE_URL=http://localhost:PORTA/nominatim): sempre acha o mesmo ponto no Rio de Janeiro,
+    // a não ser que o teste peça "nada encontrado" por /__mock/geocode.
+    if (url.pathname === '/nominatim/search' && request.method === 'GET') {
+      response.writeHead(200, { 'Content-Type': 'application/json' });
+      response.end(JSON.stringify(geocodeVazio ? [] : [{ lat: '-22.9068', lon: '-43.1729' }]));
+      return;
+    }
+    if (url.pathname === '/__mock/geocode' && request.method === 'POST') {
+      geocodeVazio = (JSON.parse(await readBody(request)) as { vazio?: boolean }).vazio === true;
+      response.writeHead(204).end();
+      return;
+    }
     if (url.pathname === '/__mock/inject' && request.method === 'POST') {
       mock.inject(JSON.parse(await readBody(request)) as Injection);
       response.writeHead(204).end();
@@ -74,6 +88,7 @@ const server = http.createServer(async (request, response) => {
     }
     if (url.pathname === '/__mock/reset' && request.method === 'POST') {
       mock.reset();
+      geocodeVazio = false;
       response.writeHead(204).end();
       return;
     }

@@ -5,6 +5,7 @@ import { Link, useParams } from 'react-router';
 import { ApiError, isApiError } from '../api/client';
 import { atualizarAgora, useCtr } from '../api/hooks';
 import { KvList, Section } from '../components/data';
+import { MapaDaObra } from '../components/mapa';
 import { StatusChip } from '../components/status';
 import { BackLink, EmptyState, ErrorNotice, LinkButton, Notice, Skeleton, SkeletonRows, Stamp } from '../components/ui';
 import { formatVolume, oneLineAddress, orDash } from '../lib/format';
@@ -146,6 +147,7 @@ export function CtrDetailPage() {
                 { label: 'Cidade', value: orDash(ctr.obra.cidade) },
               ]}
             />
+            <MapaDaObra numero={ctr.numero} />
           </Section>
 
           <Section title="Gerador">

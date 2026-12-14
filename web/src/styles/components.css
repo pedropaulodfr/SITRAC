@@ -815,3 +815,105 @@ a.ctr-number {
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* ---------------------------------------------------------------------------------------------- mapa da obra */
+.mapa__quadro,
+.mapa__carregando,
+.mapa__vazio {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.mapa__quadro,
+.mapa__carregando {
+  height: clamp(15rem, 42vh, 22rem);
+  background: var(--surface-2);
+}
+/* o Leaflet usa z-index até 1000 dentro do mapa: isolar para ele nunca ficar por cima do menu e da barra fixa */
+.mapa__quadro {
+  isolation: isolate;
+}
+.mapa__carregando {
+  position: relative;
+}
+.mapa__carregando .skeleton {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+}
+.mapa__carregando-texto {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+.mapa__vazio {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3, 0.75rem);
+  padding: var(--s-4, 1rem);
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+.mapa__vazio p {
+  margin: 0;
+}
+.mapa__pino span {
+  position: relative;
+  display: block;
+  width: 28px;
+  height: 28px;
+  background: var(--brand);
+  border: 3px solid #ffffff;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  box-sizing: border-box;
+}
+.mapa__pino span::after {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+.mapa .leaflet-container {
+  font: inherit;
+}
+/* botões de aproximar com alvo de toque confortável no celular e tablet */
+@media (pointer: coarse) {
+  .mapa .leaflet-bar a {
+    width: 44px;
+    height: 44px;
+    line-height: 44px;
+    font-size: 22px;
+  }
+}
+/* no modo escuro o mapa claro ofuscaria: escurecemos só as imagens do mapa, nunca o pino nem os controles */
+:root[data-tema='escuro'] .mapa .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.92);
+}
+.mapa .link-ext {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+/* controles do mapa acompanham o tema (no escuro, botões brancos ofuscariam) */
+.mapa .leaflet-bar a {
+  background: var(--surface);
+  color: var(--ink);
+  border-bottom-color: var(--line-strong);
+}
+.mapa .leaflet-bar a:hover,
+.mapa .leaflet-bar a:focus-visible {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.mapa .leaflet-control-attribution {
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  color: var(--ink-2);
+}
+.mapa .leaflet-control-attribution a {
+  color: var(--brand);
+}

@@ -5,6 +5,7 @@ import { MockRcc } from '../../../tools/mock-rcc/core';
 import { mockFetch } from '../../../tools/mock-rcc/fetch-adapter';
 import { buildApp } from '../../src/app';
 import { loadConfig } from '../../src/config/env';
+import type { GeoStore } from '../../src/geo/geo';
 import type { CepStore } from '../../src/cep/cep';
 import type { AppContext } from '../../src/context';
 
@@ -40,6 +41,8 @@ export type WrapFetch = (base: typeof fetch) => typeof fetch;
 export interface CepExtras {
   cepStore?: CepStore | null;
   cepFetch?: typeof fetch;
+  geoStore?: GeoStore | null;
+  geoFetch?: typeof fetch;
 }
 const SEM_REDE: typeof fetch = () => Promise.reject(new Error('sem rede nos testes'));
 
@@ -60,7 +63,7 @@ export async function makeHarness(env: Record<string, string> = {}, wrapFetch?: 
       done();
     },
   });
-  const { app, context } = await buildApp({ config, fetchImpl: wrapFetch ? wrapFetch(mockFetch(mock)) : mockFetch(mock), now: () => clock.now, logStream, cepStore: cepExtras.cepStore ?? null, cepFetch: cepExtras.cepFetch ?? SEM_REDE });
+  const { app, context } = await buildApp({ config, fetchImpl: wrapFetch ? wrapFetch(mockFetch(mock)) : mockFetch(mock), now: () => clock.now, logStream, cepStore: cepExtras.cepStore ?? null, cepFetch: cepExtras.cepFetch ?? SEM_REDE, geoStore: cepExtras.geoStore ?? null, geoFetch: cepExtras.geoFetch ?? SEM_REDE });
   await app.ready();
 
   const sessao = (cookie: string, csrf: string): Sessao => ({

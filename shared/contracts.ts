@@ -267,6 +267,13 @@ export interface CtrDTO {
   extras: Record<string, string>;
 }
 
+/** Ponto da obra no mapa. `precisao` diz até onde o endereço foi achado: `endereco` é o número na rua; as demais são aproximadas. */
+export interface LocalizacaoDTO {
+  lat: number;
+  lon: number;
+  precisao: 'endereco' | 'rua' | 'bairro' | 'cidade';
+}
+
 export interface CtrListaResposta {
   filtro: { situacao: CtrStatusCode | null; busca: string | null };
   itens: CtrDTO[];

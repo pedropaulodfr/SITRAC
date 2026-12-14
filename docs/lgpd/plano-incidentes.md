@@ -39,7 +39,7 @@ Há **risco relevante** quando envolve credenciais, CPF/CNPJ em volume, dados de
 Se houver risco ou dano relevante:
 - **ANPD:** comunicar em **3 dias úteis** a partir do conhecimento do incidente (Resolução CD/ANPD 15/2024, conforme a skill de LGPD usada na auditoria; **confirme o prazo e o formulário atuais no site da ANPD** antes de usar). Conteúdo: natureza do incidente, dados e titulares afetados, medidas técnicas, riscos, o que foi feito e contato do encarregado.
 - **Titulares afetados:** no mesmo prazo, por e-mail, com linguagem simples: o que aconteceu, que dados, o que fazer (trocar a senha do RCC) e contato.
-- **Controladores** (prefeitura/transportadora cliente): avisar sem demora, porque eles têm o dever perante os titulares das CTRs.
+- **Clientes do SITRAC** (transportadoras e prefeituras) cujos dados ou credenciais foram afetados: avisar sem demora. Quem é o controlador dos dados de CTR (RCC, prefeitura ou transportadora) **não está definido**; esclarecer com os responsáveis pelo RCC.
 - **RCC:** avisar se credenciais de usuários do RCC foram expostas, para que possa bloquear acessos.
 - **Fornecedores:** Cloudflare e Neon, se o incidente tiver origem neles. O DPA da Cloudflare prevê que ela avise o cliente "sem demora indevida" de incidente do lado dela.
 

@@ -1,6 +1,7 @@
 import type {
   CtrDetalheResposta,
   CtrListaResposta,
+  LocalizacaoDTO,
   MtrListaResposta,
   OperacaoResposta,
   PrefeiturasResposta,
@@ -72,6 +73,10 @@ export const useResumo = (situacao: CtrStatusCode) => useQuery(resumoOptions(sit
 
 export const useCtr = (numero: string) =>
   useQuery({ queryKey: ['ctr', numero], queryFn: () => api<CtrDetalheResposta>(`/api/ctrs/${encodeURIComponent(numero)}`) });
+
+/** Onde fica a obra da CTR. Endereço de CTR não muda, então o ponto não precisa ser pedido de novo enquanto a tela está aberta. */
+export const useLocalizacaoCtr = (numero: string) =>
+  useQuery({ queryKey: ['ctr-local', numero], queryFn: () => api<LocalizacaoDTO>(`/api/ctrs/${encodeURIComponent(numero)}/localizacao`), staleTime: Infinity });
 
 export const useObras = () => useQuery({ queryKey: ['obras'], queryFn: () => api<MtrListaResposta>(`/api/obras${fresh(true)}`) });
 

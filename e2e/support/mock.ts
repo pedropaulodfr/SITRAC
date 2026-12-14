@@ -28,3 +28,9 @@ export async function contagemNoMock(conta: MockAccount, situacao: string): Prom
   const estado = await estadoMock();
   return estado.contas[`${conta.cityCode}:${conta.username}`]?.[situacao] ?? 0;
 }
+
+/** Faz o Nominatim simulado responder "nada encontrado" (ou voltar ao normal). */
+export async function geocodeSemResultado(vazio: boolean): Promise<void> {
+  const r = await fetch(`${MOCK_URL}/__mock/geocode`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ vazio }) });
+  if (!r.ok) throw new Error(`ajuste do mapa no simulado falhou: ${r.status}`);
+}
