@@ -41,7 +41,7 @@ describe('emissão de CTR: regras por modelo', () => {
   });
 
   it('simples: um resíduo, volume inteiro, sem local nem PGRCC', () => {
-    expect(mensagens({ ...emissao, residuos: [{ classe: 1, volume: 2.5 }] })).toContain('residuos.0.volume: Neste modelo o volume é em m³ inteiros');
+    expect(mensagens({ ...emissao, residuos: [{ classe: 1, volume: 2.5 }] })).toContain('residuos.0.volume: A CTR convencional só aceita volume inteiro. Para usar vírgula, volte e escolha "CTR com vários resíduos" ou "CTR informando o local".');
     expect(mensagens({ ...emissao, residuos: [{ classe: 1, volume: 1 }, { classe: 2, volume: 1 }] }).join()).toMatch(/único tipo/);
     expect(mensagens({ ...emissao, localEstacionamento: 'Via Pública' }).join()).toMatch(/localEstacionamento/);
   });

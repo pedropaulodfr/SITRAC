@@ -156,7 +156,7 @@ function CacambaOperation({ kind }: { kind: Kind }) {
   const form = useForm<OpForm>({ defaultValues: defaults, resolver: zodFormResolver<OpForm>(cfg.schema, (f) => toPayload(kind, f)) });
   const { register, control, formState } = form;
   const errors = formState.errors;
-  const flow = useWriteFlow<OpForm>(cfg.path, form.setError);
+  const flow = useWriteFlow<OpForm>(cfg.path, form);
   useFocusHeadingOnChange(flow.step);
 
   const precisaDestino = cfg.showDestino;

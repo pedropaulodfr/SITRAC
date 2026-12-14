@@ -883,7 +883,8 @@ a.ctr-number {
 }
 /* botões de aproximar com alvo de toque confortável no celular e tablet */
 @media (pointer: coarse) {
-  .mapa .leaflet-bar a {
+  .mapa .leaflet-bar a.leaflet-control-zoom-in,
+  .mapa .leaflet-bar a.leaflet-control-zoom-out {
     width: 44px;
     height: 44px;
     line-height: 44px;
@@ -898,6 +899,13 @@ a.ctr-number {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  min-height: 2.75rem;
+}
+.mapa__links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--s-5, 1.25rem);
+  margin: 0;
 }
 /* controles do mapa acompanham o tema (no escuro, botões brancos ofuscariam) */
 .mapa .leaflet-bar a {

@@ -91,7 +91,7 @@ export const emitirCtrSchema = z
     if (v.modo === 'simples') {
       if (v.residuos.length !== 1) erro(['residuos'], 'Este modelo aceita um único tipo de resíduo');
       const r = v.residuos[0];
-      if (r && !Number.isInteger(r.volume)) erro(['residuos', 0, 'volume'], 'Neste modelo o volume é em m³ inteiros');
+      if (r && !Number.isInteger(r.volume)) erro(['residuos', 0, 'volume'], 'A CTR convencional só aceita volume inteiro. Para usar vírgula, volte e escolha "CTR com vários resíduos" ou "CTR informando o local".');
       if (v.localEstacionamento) erro(['localEstacionamento'], 'Use "Informar o local" para indicar onde a caçamba fica');
       if (v.numeroPgrcc) erro(['numeroPgrcc'], 'O número do PGRCC pertence ao modelo com PGRCC');
     }

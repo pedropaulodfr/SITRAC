@@ -7,7 +7,8 @@
  *  - no celular o mapa não captura o arrastar com um dedo: senão a pessoa fica "presa" no mapa ao rolar a tela.
  *    Ela aproxima com os botões ou com o gesto de pinça;
  *  - a roda do mouse não aproxima o mapa (seria um susto ao rolar a página);
- *  - a atribuição ao OpenStreetMap é obrigatória pela licença dos dados e dos mapas.
+ *  - a atribuição ao OpenStreetMap é obrigatória pela licença: o texto fica no canto do mapa e o link para a licença
+ *    logo abaixo (`mapa.tsx`), onde tem o tamanho de toque de 44 px (um link de 19 px de altura dentro do mapa seria difícil de tocar).
  */
 import type { LocalizacaoDTO } from '@shared/contracts';
 import L from 'leaflet';
@@ -37,7 +38,7 @@ export default function MapaLeaflet({ lat, lon, precisao }: LocalizacaoDTO) {
     L.control.zoom({ zoomInTitle: 'Aproximar o mapa', zoomOutTitle: 'Afastar o mapa' }).addTo(mapa);
     L.control
       .attribution({ prefix: false })
-      .addAttribution('© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>')
+      .addAttribution('© OpenStreetMap')
       .addTo(mapa);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(mapa);
 

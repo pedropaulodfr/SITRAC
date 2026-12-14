@@ -33,7 +33,8 @@ test('a CTR mostra o mapa com o pino da obra e a atribuição ao OpenStreetMap',
   const mapa = page.getByRole('region', { name: 'Mapa com a localização da obra' });
   await expect(mapa).toBeVisible();
   await expect(mapa.locator('.mapa__pino')).toBeVisible();
-  await expect(mapa.getByRole('link', { name: 'OpenStreetMap' })).toHaveAttribute('href', /openstreetmap\.org\/copyright/);
+  await expect(mapa.getByText('© OpenStreetMap')).toBeVisible();
+  await expect(page.getByRole('link', { name: /colaboradores do OpenStreetMap/ })).toHaveAttribute('href', /openstreetmap\.org\/copyright/);
   await expect(page.getByRole('link', { name: /Abrir o mapa em tela cheia/ })).toHaveAttribute('href', /openstreetmap\.org\/\?mlat=-22\.9068&mlon=-43\.1729/);
   await expect.poll(() => pedidos.length).toBeGreaterThan(0);
   expect(csp, 'a CSP bloqueou algo do mapa').toEqual([]);

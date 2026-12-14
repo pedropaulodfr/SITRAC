@@ -356,3 +356,18 @@
   font-weight: 600;
   text-align: center;
 }
+
+/* link da política de privacidade no rodapé: alvo de toque de 44 px, como todo o resto */
+.entry__foot a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
+/* link solto numa linha própria, com alvo de toque de 44 px */
+.link-bloco {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}

@@ -61,9 +61,12 @@ export function MapaDaObra({ numero }: { numero: string }) {
         <MapaLeaflet lat={lat} lon={lon} precisao={precisao} />
       </Suspense>
       {precisao !== 'endereco' ? <p className="section-note">{AVISO_APROXIMADO[precisao]}</p> : null}
-      <p className="section-note">
+      <p className="section-note mapa__links">
         <a className="link-ext" href={abrir} target="_blank" rel="noopener noreferrer">
           Abrir o mapa em tela cheia <ExternalLink size={14} aria-hidden="true" />
+        </a>
+        <a className="link-ext" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
+          Mapa © colaboradores do OpenStreetMap
         </a>
       </p>
     </div>

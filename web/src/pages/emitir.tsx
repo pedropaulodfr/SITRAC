@@ -188,7 +188,7 @@ function EmitirFormulario({ modo }: { modo: EmissaoModo }) {
   const form = useForm<EmitirForm>({ defaultValues: defaults, resolver: zodFormResolver<EmitirForm>(emitirCtrSchema, (f) => toPayload(modo, f)) });
   const { register, control, formState, watch, setValue } = form;
   const { fields, append, remove } = useFieldArray({ control, name: 'residuos' });
-  const flow = useWriteFlow<EmitirForm>('/api/ctrs', form.setError);
+  const flow = useWriteFlow<EmitirForm>('/api/ctrs', form);
   useFocusHeadingOnChange(flow.step);
 
   const multi = modo !== 'simples';
