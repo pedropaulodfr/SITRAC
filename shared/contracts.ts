@@ -274,6 +274,60 @@ export interface LocalizacaoDTO {
   precisao: 'endereco' | 'rua' | 'bairro' | 'cidade';
 }
 
+/* ------------------------------------------------------------------ Obras e geradores (agrupamento das CTRs) */
+
+/** O RCC não tem cadastro de obras nem de geradores: os grupos saem das CTRs que ele devolve. */
+export type TipoAgrupamento = 'obras' | 'geradores';
+
+export interface VolumeDTO {
+  unidade: string | null;
+  quantidade: number;
+}
+
+export interface GrupoResumoDTO {
+  /** Identificador do grupo na URL (não é segredo: sai do endereço ou do documento). */
+  chave: string;
+  /** Obra: "Rua, número". Gerador: nome. */
+  titulo: string;
+  /** Obra: "Bairro · Cidade". Gerador: CPF ou CNPJ. */
+  subtitulo: string;
+  total: number;
+  /** Quantas CTRs em cada situação (00–06). Situação que não aparece = 0. */
+  porSituacao: Partial<Record<CtrStatusCode, number>>;
+  /** Volume somado, por unidade (quase sempre m³). */
+  volumes: VolumeDTO[];
+}
+
+export interface GrupoListaResposta {
+  tipo: TipoAgrupamento;
+  itens: GrupoResumoDTO[];
+  /** CTRs de todos os grupos juntos (a soma geral). */
+  totais: { grupos: number; ctrs: number; porSituacao: Partial<Record<CtrStatusCode, number>>; volumes: VolumeDTO[] };
+  obtidoEm: string;
+}
+
+export interface GrupoRelacionadoDTO {
+  chave: string;
+  titulo: string;
+  subtitulo: string;
+  total: number;
+}
+
+export interface GrupoDetalheResposta {
+  tipo: TipoAgrupamento;
+  grupo: GrupoResumoDTO;
+  /** Obra: o endereço da obra. Gerador: o endereço do gerador. */
+  endereco: EnderecoDTO;
+  /** Só no gerador. */
+  gerador: { nome: string | null; documento: string | null; email: string | null } | null;
+  residuos: Array<{ classe: string; classeDescricao: string | null; unidade: string | null; quantidade: number }>;
+  equipamentos: Array<{ descricao: string; total: number }>;
+  /** Obra: os geradores que emitiram para ela. Gerador: as obras para onde emitiu. */
+  relacionados: GrupoRelacionadoDTO[];
+  ctrs: CtrDTO[];
+  obtidoEm: string;
+}
+
 export interface CtrListaResposta {
   filtro: { situacao: CtrStatusCode | null; busca: string | null };
   itens: CtrDTO[];

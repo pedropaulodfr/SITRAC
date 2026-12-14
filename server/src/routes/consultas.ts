@@ -12,6 +12,7 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { AppContext } from '../context';
 import { viaRcc } from '../context';
+import { localizarEndereco } from '../geo/localizar-endereco';
 import { appError } from '../http/errors';
 import { isRccError } from '../rcc/errors';
 import { avaliarLinkFicha } from '../rcc/ficha-link';
@@ -146,24 +147,6 @@ export function consultasRoutes(app: FastifyInstance, context: AppContext): void
       return ctr.obra;
     });
 
-    // O CEP completa o que o RCC não trouxe (a sigla do estado melhora muito a busca) e já está no banco próprio na maioria das vezes.
-    let { rua, bairro, cidade } = obra;
-    let uf = '';
-    const cep = obra.cep.replace(/\D/g, '');
-    if (cep.length === 8) {
-      const porCep = await context.cep.consultar(cep);
-      if (porCep.tipo === 'ok') {
-        uf = porCep.endereco.uf;
-        rua = rua.trim() || porCep.endereco.logradouro;
-        bairro = bairro.trim() || porCep.endereco.bairro;
-        cidade = cidade.trim() || porCep.endereco.localidade;
-      }
-    }
-    if (!cidade.trim()) throw appError(404, 'negocio', 'Endereço da obra incompleto', 'Sem a cidade da obra não dá para mostrar no mapa.');
-
-    const resultado = await context.geo.localizar({ rua, numero: obra.numero, bairro, cidade, uf });
-    if (resultado.tipo === 'naoEncontrado') throw appError(404, 'negocio', 'Endereço não encontrado no mapa', 'Não achamos esse endereço no mapa. Confira o endereço da obra acima.');
-    if (resultado.tipo === 'indisponivel') throw appError(503, 'indisponivel', 'Mapa indisponível', 'Não deu para localizar a obra no mapa agora. Tente de novo em instantes.');
-    return resultado.local;
+    return localizarEndereco(context, obra);
   });
 }

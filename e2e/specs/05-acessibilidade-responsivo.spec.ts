@@ -14,6 +14,8 @@ const INTERNAS = [
   '/ctrs',
   '/ctrs?situacao=01',
   '/obras',
+  '/locais/obras',
+  '/locais/geradores',
   '/emitir',
   '/emitir/convencional',
   '/emitir/multiplos',

@@ -1,6 +1,8 @@
 import type {
   CtrDetalheResposta,
   CtrListaResposta,
+  GrupoDetalheResposta,
+  GrupoListaResposta,
   LocalizacaoDTO,
   MtrListaResposta,
   OperacaoResposta,
@@ -8,6 +10,7 @@ import type {
   ReferenciasDTO,
   ResumoSituacaoResposta,
   SaudeResposta,
+  TipoAgrupamento,
 } from '@shared/contracts';
 import type { CtrStatusCode } from '@shared/status';
 import { keepPreviousData, QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -78,6 +81,21 @@ export const useCtr = (numero: string) =>
 export const useLocalizacaoCtr = (numero: string) =>
   useQuery({ queryKey: ['ctr-local', numero], queryFn: () => api<LocalizacaoDTO>(`/api/ctrs/${encodeURIComponent(numero)}/localizacao`), staleTime: Infinity });
 
+/** Obras ou geradores, agrupados a partir das CTRs. A busca é feita no servidor, sobre a lista que o RCC devolveu. */
+export const useGrupos = (tipo: TipoAgrupamento, busca: string) =>
+  useQuery({
+    queryKey: ['grupos', 'lista', tipo, busca],
+    queryFn: () => api<GrupoListaResposta>(`/api/agrupamentos/${tipo}?${new URLSearchParams(busca.trim() ? { busca: busca.trim() } : {})}${fresh(false)}`),
+    placeholderData: keepPreviousData,
+  });
+
+export const useGrupo = (tipo: TipoAgrupamento, chave: string) =>
+  useQuery({ queryKey: ['grupos', 'detalhe', tipo, chave], queryFn: () => api<GrupoDetalheResposta>(`/api/agrupamentos/${tipo}/${encodeURIComponent(chave)}${fresh(true)}`) });
+
+/** Ponto no mapa do endereço do grupo. Não muda enquanto a tela está aberta. */
+export const useLocalizacaoGrupo = (tipo: TipoAgrupamento, chave: string) =>
+  useQuery({ queryKey: ['grupo-local', tipo, chave], queryFn: () => api<LocalizacaoDTO>(`/api/agrupamentos/${tipo}/${encodeURIComponent(chave)}/localizacao`), staleTime: Infinity });
+
 export const useObras = () => useQuery({ queryKey: ['obras'], queryFn: () => api<MtrListaResposta>(`/api/obras${fresh(true)}`) });
 
 /** Escrita no RCC. Depois de um sucesso, tudo que era operacional é lido de novo. */
@@ -86,7 +104,7 @@ export function useOperacao(path: string) {
   return useMutation({
     mutationFn: (args: { body: unknown; key: string }) => api<OperacaoResposta>(path, { method: 'POST', body: args.body, idempotencyKey: args.key }),
     onSuccess: () => {
-      for (const key of ['ctrs', 'resumo', 'ctr', 'obras']) void client.invalidateQueries({ queryKey: [key] });
+      for (const key of ['ctrs', 'resumo', 'ctr', 'obras', 'grupos']) void client.invalidateQueries({ queryKey: [key] });
     },
   });
 }

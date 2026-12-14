@@ -1,16 +1,17 @@
-import type { LocalizacaoDTO } from '@shared/contracts';
+import type { LocalizacaoDTO, TipoAgrupamento } from '@shared/contracts';
+import type { UseQueryResult } from '@tanstack/react-query';
 import { ExternalLink, MapPinOff } from 'lucide-react';
 import { lazy, Suspense } from 'react';
 import { isApiError } from '../api/client';
-import { useLocalizacaoCtr } from '../api/hooks';
+import { useLocalizacaoCtr, useLocalizacaoGrupo } from '../api/hooks';
 import { ErrorNotice, Notice } from './ui';
 
-/** Se o arquivo do mapa não carregar (sem internet, por exemplo), a CTR continua inteira e só o mapa some, com aviso. */
+/** Se o arquivo do mapa não carregar (sem internet, por exemplo), a tela continua inteira e só o mapa some, com aviso. */
 const MapaLeaflet = lazy(() =>
   import('./mapa-leaflet').catch(() => ({
     default: () => (
       <Notice kind="warn" title="O mapa não carregou">
-        Confira a internet e abra a CTR de novo. O endereço acima continua valendo.
+        Confira a internet e abra a tela de novo. O endereço acima continua valendo.
       </Notice>
     ),
   })),
@@ -19,22 +20,20 @@ const MapaLeaflet = lazy(() =>
 const AVISO_APROXIMADO: Record<Exclude<LocalizacaoDTO['precisao'], 'endereco'>, string> = {
   rua: 'Achamos a rua, mas não o número. O círculo mostra a região da rua.',
   bairro: 'Achamos só o bairro. O círculo mostra a região aproximada.',
-  cidade: 'Achamos só a cidade. Confira o endereço da obra acima.',
+  cidade: 'Achamos só a cidade. Confira o endereço acima.',
 };
 
 function Carregando() {
   return (
     <div className="mapa__carregando" role="status">
       <span className="skeleton" aria-hidden="true" />
-      <span className="mapa__carregando-texto">Localizando a obra no mapa…</span>
+      <span className="mapa__carregando-texto">Localizando no mapa…</span>
     </div>
   );
 }
 
-/** Mapa com a localização da obra da CTR. Falha ou demora do mapa nunca atrapalha o resto da tela. */
-export function MapaDaObra({ numero }: { numero: string }) {
-  const query = useLocalizacaoCtr(numero);
-
+/** Mostra o resultado de uma consulta de localização. Falha ou demora do mapa nunca atrapalha o resto da tela. */
+function MapaDaConsulta({ query }: { query: UseQueryResult<LocalizacaoDTO> }) {
   if (query.isPending) return <Carregando />;
 
   if (query.isError) {
@@ -71,4 +70,14 @@ export function MapaDaObra({ numero }: { numero: string }) {
       </p>
     </div>
   );
+}
+
+/** Mapa com a localização da obra de uma CTR. */
+export function MapaDaObra({ numero }: { numero: string }) {
+  return <MapaDaConsulta query={useLocalizacaoCtr(numero)} />;
+}
+
+/** Mapa do endereço de uma obra ou de um gerador (grupo de CTRs). */
+export function MapaDoGrupo({ tipo, chave }: { tipo: TipoAgrupamento; chave: string }) {
+  return <MapaDaConsulta query={useLocalizacaoGrupo(tipo, chave)} />;
 }

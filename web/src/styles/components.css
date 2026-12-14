@@ -925,3 +925,77 @@ a.ctr-number {
 .mapa .leaflet-control-attribution a {
   color: var(--brand);
 }
+
+/* ================================================================ obras e geradores */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.grupo__titulo {
+  font-weight: 700;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.grupo__total {
+  flex: none;
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+.lista-simples {
+  display: grid;
+  gap: var(--s-2);
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+/* O totalizador mostra TODAS as situações (inclusive as zeradas): "0" também é informação. */
+.totais {
+  display: grid;
+  gap: var(--s-2);
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  padding: 0;
+  list-style: none;
+}
+.totais__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+.totais__item--zero {
+  color: var(--ink-2);
+}
+.totais__nome {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-weight: 600;
+  font-size: var(--fs-sm);
+}
+.totais__n {
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.totais__item--geral {
+  border-color: var(--ink);
+  border-width: 1.5px;
+}
+
+/* abas "Obras | Geradores": o link da página atual fica marcado como o filtro escolhido */
+a.filter {
+  text-decoration: none;
+  color: inherit;
+}
+a.filter[aria-current='page'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-ink);
+}

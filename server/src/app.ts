@@ -22,6 +22,7 @@ import type { AppConfig, TrustProxy } from './config/env';
 import type { AppContext } from './context';
 import { appError, traduzirErro } from './http/errors';
 import { adminRoutes } from './admin/rotas';
+import { agrupamentosRoutes } from './routes/agrupamentos';
 import { cepRoutes } from './routes/cep';
 import { consultasRoutes } from './routes/consultas';
 import { operacoesRoutes } from './routes/operacoes';
@@ -209,6 +210,7 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
   sessaoRoutes(app, context);
   consultasRoutes(app, context);
   cepRoutes(app, context);
+  agrupamentosRoutes(app, context);
   operacoesRoutes(app, context);
   if (config.admin.ativo) adminRoutes(app, context);
 

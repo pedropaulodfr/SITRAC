@@ -1,6 +1,6 @@
 import { CTR_STATUS, CTR_STATUS_CODES, type CtrStatusCode } from '@shared/status';
 import { useQueries } from '@tanstack/react-query';
-import { ArrowRight, FilePlus2, ListChecks, PackageMinus, PackagePlus } from 'lucide-react';
+import { ArrowRight, Building2, FilePlus2, ListChecks, PackageMinus, PackagePlus, UsersRound } from 'lucide-react';
 import { Link } from 'react-router';
 import { atualizarAgora, resumoOptions, useObras } from '../api/hooks';
 import { StatusIcon } from '../components/status';
@@ -132,6 +132,23 @@ export function DashboardPage() {
           <div className="track__group">
             <h3 className="track__label">No destino final</h3>
             <div className="track__steps track__steps--4">{NO_DESTINO.map(renderStep)}</div>
+          </div>
+        </div>
+      </section>
+
+      <section className="surface" aria-labelledby="locais-titulo">
+        <div className="surface__head">
+          <h2 id="locais-titulo">Obras e geradores</h2>
+        </div>
+        <div className="stack">
+          <p className="section-note">Veja as CTRs agrupadas por obra e por gerador, com os totais de cada uma.</p>
+          <div className="quick quick--duo">
+            <LinkButton to="/locais/obras" variant="secondary" size="lg" block>
+              <Building2 size={22} aria-hidden="true" /> Ver obras
+            </LinkButton>
+            <LinkButton to="/locais/geradores" variant="secondary" size="lg" block>
+              <UsersRound size={22} aria-hidden="true" /> Ver geradores
+            </LinkButton>
           </div>
         </div>
       </section>

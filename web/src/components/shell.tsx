@@ -35,6 +35,7 @@ export function SimulatedBanner() {
 const NAV = [
   { to: '/painel', label: 'Painel', icon: LayoutDashboard, tab: true },
   { to: '/ctrs', label: 'CTRs', icon: ListChecks, tab: true },
+  { to: '/locais', label: 'Obras e geradores', icon: Building2, tab: false },
   { to: '/obras', label: 'Caçambas em obra', icon: HardHat, tab: false },
   { to: '/emitir', label: 'Emitir CTR', icon: FilePlus2, tab: true },
   { to: '/cacambas', label: 'Caçambas', icon: Truck, tab: true },

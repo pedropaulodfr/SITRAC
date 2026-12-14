@@ -386,3 +386,12 @@
     grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
   }
 }
+
+.quick--duo {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 48rem) {
+  .quick--duo {
+    grid-template-columns: repeat(2, minmax(0, 20rem));
+  }
+}

@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Route, Routes } from 'react-router';
+import { Navigate, Route, Routes } from 'react-router';
 import { AppShell } from './components/shell';
 import { CacambasHubPage } from './pages/cacambas-hub';
 import { CtrDetailPage } from './pages/ctr-detail';
@@ -8,6 +8,7 @@ import { DashboardPage } from './pages/dashboard';
 import { EmitirHubPage } from './pages/emitir-hub';
 import { LoginPage } from './pages/login';
 import { NotFoundPage } from './pages/not-found';
+import { LocaisPage, LocalDetalhePage } from './pages/locais';
 import { ObrasPage } from './pages/obras';
 import { InicioPage } from './pages/inicio';
 import { PrivacidadePage } from './pages/privacidade';
@@ -34,6 +35,9 @@ export function App() {
         <Route path="/ctrs" element={<CtrListPage />} />
         <Route path="/ctrs/:numero" element={<CtrDetailPage />} />
         <Route path="/obras" element={<ObrasPage />} />
+        <Route path="/locais" element={<Navigate to="/locais/obras" replace />} />
+        <Route path="/locais/:tipo" element={<LocaisPage />} />
+        <Route path="/locais/:tipo/:chave" element={<LocalDetalhePage />} />
         <Route path="/emitir" element={<EmitirHubPage />} />
         <Route path="/emitir/convencional" element={<EmitirPage modo="simples" />} />
         <Route path="/emitir/multiplos" element={<EmitirPage modo="multiplos" />} />
