@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SITRAC — Sua operação sob controle</title>
+  <meta name="description" content="SITRAC: plataforma simples e leve para transportadores de caçambas emitirem CTRs e acompanharem a operação, integrada ao RCC com o mesmo usuário e senha.">
+  <meta name="theme-color" content="#0f766e">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="SITRAC — Sua operação sob controle">
+  <meta property="og:description" content="Integrado ao RCC: mesmo usuário e senha, sem cadastro novo. Simples, leve e no celular ou no computador.">
+  <link rel="icon" type="image/svg+xml" href="img/simbolo-sitrac.svg">
+  <link rel="preload" href="fonts/fira-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="pular" href="#conteudo">Ir para o conteúdo</a>
+  <div class="faixa" aria-hidden="true"></div>
+
+  <header class="topo">
+    <div class="wrap topo__in">
+      <a class="marca" href="#inicio" aria-label="SITRAC, início da página">
+        <img src="img/simbolo-sitrac.svg" width="44" height="44" alt="">
+        <span class="marca__nome">SITRAC</span>
+      </a>
+      <a class="btn btn--claro" href="#contato">Fale com a gente</a>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <!-- 1. Título, subtítulo e a frase de integração ao RCC; 2. vídeo vertical -->
+    <section class="heroi" id="inicio" aria-labelledby="titulo">
+      <div class="wrap heroi__in">
+        <div class="heroi__texto">
+          <h1 id="titulo">Sua operação<br>sob controle.</h1>
+          <p class="heroi__sub">O SITRAC ajuda quem transporta caçambas a emitir CTRs, enviar e retirar caçambas e acompanhar tudo em um só lugar.</p>
+          <p class="heroi__rcc"><strong>Integrado ao RCC.</strong> Mesmo usuário e senha. Sem cadastro novo.</p>
+          <div class="acoes">
+            <a class="btn btn--ambar" href="mailto:sitracgestao@gmail.com?subject=Quero%20conhecer%20o%20SITRAC">Quero conhecer o SITRAC</a>
+            <a class="btn btn--vazado" href="#telas">Ver as telas</a>
+          </div>
+        </div>
+
+        <figure class="heroi__video">
+          <div class="aparelho">
+            <video controls playsinline preload="metadata" poster="video/capa.jpg" width="720" height="1280" aria-label="Vídeo de 30 segundos apresentando o SITRAC">
+              <source src="video/sitrac-apresentacao.mp4" type="video/mp4">
+              Seu navegador não toca este vídeo. Fale com a gente pelo e-mail sitracgestao@gmail.com para receber uma apresentação.
+            </video>
+          </div>
+          <figcaption>Conheça o SITRAC em 30 segundos.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 2. Capturas reais (ambiente de demonstração, sem dados de ninguém) -->
+    <section class="bloco bloco--claro" id="telas" aria-labelledby="t-telas">
+      <div class="wrap">
+        <h2 id="t-telas">Veja como é por dentro</h2>
+        <p class="bloco__lead">Telas reais do SITRAC, em um ambiente de demonstração com dados fictícios.</p>
+
+        <figure class="tela tela--larga">
+          <div class="navegador" aria-hidden="true"><span></span><span></span><span></span></div>
+          <img src="img/desktop-03-ctrs.jpg" width="2160" height="1350" loading="lazy" decoding="async" alt="Tela de CTRs no computador: busca, filtros por situação e a lista de CTRs com resíduo, veículo e obra.">
+          <figcaption>No computador: todas as CTRs da empresa, com busca e filtros.</figcaption>
+        </figure>
+
+        <div class="celulares" role="region" aria-label="Telas do SITRAC no celular" tabindex="0">
+          <figure class="tela tela--cel">
+            <img src="img/mobile-02-painel.jpg" width="1170" height="2532" loading="lazy" decoding="async" alt="Painel no celular com atalhos para emitir CTR, enviar e retirar caçamba e a quantidade de CTRs em cada situação.">
+            <figcaption>Painel: o resumo da operação.</figcaption>
+          </figure>
+          <figure class="tela tela--cel">
+            <img src="img/mobile-03-ctrs.jpg" width="1170" height="2532" loading="lazy" decoding="async" alt="Lista de CTRs no celular, com situação, resíduo e obra de cada uma.">
+            <figcaption>CTRs: cada uma com a situação à vista.</figcaption>
+          </figure>
+          <figure class="tela tela--cel">
+            <img src="img/mobile-05-emitir.jpg" width="1170" height="2532" loading="lazy" decoding="async" alt="Tela Emitir CTR no celular, com quatro tipos de CTR para escolher.">
+            <figcaption>Emitir CTR: você escolhe o tipo.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Três pontos fortes -->
+    <section class="bloco" aria-labelledby="t-fortes">
+      <div class="wrap">
+        <h2 id="t-fortes">Pensado para o dia a dia</h2>
+        <ul class="fortes">
+          <li class="forte">
+            <svg class="forte__ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 14h8"/></svg>
+            <h3>Visual simples e agradável</h3>
+            <p>Telas limpas, letras grandes e botões fáceis de tocar. Quem nunca usou o sistema acha o que precisa.</p>
+          </li>
+          <li class="forte">
+            <svg class="forte__ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></svg>
+            <h3>Leve e rápido</h3>
+            <p>Abre rápido, até em celular simples. Sem instalar nada: é só abrir no navegador.</p>
+          </li>
+          <li class="forte">
+            <svg class="forte__ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="14" rx="2"/><path d="M3 20h18M10.5 14.5h3"/></svg>
+            <h3>No celular e no computador</h3>
+            <p>A mesma operação na obra, no pátio ou no escritório. A tela se ajusta ao tamanho do aparelho.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4. Como funciona com o RCC -->
+    <section class="bloco bloco--escuro" aria-labelledby="t-rcc">
+      <div class="wrap">
+        <h2 id="t-rcc">Como funciona com o RCC</h2>
+        <p class="bloco__lead">O SITRAC não é um sistema paralelo: ele trabalha em cima do RCC que você já usa.</p>
+        <ol class="passos">
+          <li>
+            <h3>Entre com o login do RCC</h3>
+            <p>Escolha a prefeitura e use o mesmo usuário e senha de sempre. Não existe cadastro novo.</p>
+          </li>
+          <li>
+            <h3>Emita, envie e retire</h3>
+            <p>Emita CTRs, envie e retire caçambas e consulte a situação de cada CTR.</p>
+          </li>
+          <li>
+            <h3>Tudo continua no RCC</h3>
+            <p>As CTRs são do RCC e continuam lá. O SITRAC só mostra e envia o que você pedir.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 5. Perguntas frequentes -->
+    <section class="bloco bloco--claro" id="duvidas" aria-labelledby="t-faq">
+      <div class="wrap wrap--estreito">
+        <h2 id="t-faq">Perguntas frequentes</h2>
+        <div class="faq">
+          <details>
+            <summary>O SITRAC substitui o RCC?</summary>
+            <p>Não. O SITRAC é integrado ao RCC: o login é o mesmo e as CTRs continuam no RCC. Ele é uma forma mais simples de usar o que você já tem.</p>
+          </details>
+          <details>
+            <summary>Preciso instalar alguma coisa?</summary>
+            <p>Não. O SITRAC abre no navegador do celular, do tablet ou do computador, como qualquer site.</p>
+          </details>
+          <details>
+            <summary>Meus dados ficam seguros?</summary>
+            <p>O SITRAC não tem banco próprio de CTRs: os dados são lidos do RCC na hora. Sua senha do RCC fica só cifrada na memória, durante o uso, e nunca é gravada nem aparece nos registros. Os detalhes estão na <a href="https://sitrac.spaceapps.online/privacidade">política de privacidade</a>.</p>
+          </details>
+          <details>
+            <summary>Funciona no celular?</summary>
+            <p>Sim. O SITRAC foi pensado para o celular, inclusive os mais simples, e também funciona no tablet e no computador.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Contato -->
+    <section class="contato" id="contato" aria-labelledby="t-contato">
+      <div class="wrap wrap--estreito contato__in">
+        <h2 id="t-contato">Conheça o SITRAC na prática</h2>
+        <p>Escreva para a gente e mostramos o sistema funcionando.</p>
+        <a class="btn btn--ambar btn--grande" href="mailto:sitracgestao@gmail.com?subject=Quero%20conhecer%20o%20SITRAC">sitracgestao@gmail.com</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="wrap rodape__in">
+      <p><strong>SITRAC</strong> — Sistema Integrado de Transporte e Controle de Caçambas</p>
+      <p><a href="https://sitrac.spaceapps.online/privacidade">Política de privacidade</a></p>
+    </div>
+  </footer>
+</body>
+</html>
