@@ -12,5 +12,8 @@ exceto o link da política de privacidade, que aponta para `https://sitrac.space
 Para ver no computador, sirva a pasta por http (abrir o arquivo direto bloqueia as fontes), por exemplo:
 `npx serve site`
 
-Para publicar (Cloudflare Pages ou similar): envie a pasta `site/` inteira como está. Não precisa de build.
+No ar: https://sitrac.pages.dev (projeto `sitrac` no Cloudflare Pages, conta Pedropaulodfr@outlook.com, publicado em 15/12/2026).
+
+Para atualizar depois de editar a pasta: `npx --registry=https://registry.npmjs.org/ wrangler pages deploy site --project-name sitrac` (precisa estar logado: `wrangler login`).
+Outra opção: no painel da Cloudflare, Workers e Pages, projeto sitrac, Create deployment, e arrastar a pasta `site/`. Não precisa de build.
 Quando houver domínio próprio, acrescente no `<head>` as tags `og:url` e `og:image` com endereço completo.
